@@ -1,0 +1,22 @@
+li[data-category="fruit"] {
+  background-color: lightyellow;
+}
+
+li[data-category="vegetable"] {
+  background-color: lightgreen;
+}
+
+li[data-category="dairy"] {
+  background-color: lightblue;
+}
+
+li {
+  cursor: pointer;
+  padding: 5px;
+  margin: 3px;
+  list-style: none;
+}
+
+li:hover {
+  border: 1px solid #333;
+}
