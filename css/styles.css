@@ -1,0 +1,259 @@
+/*
+ * ----------------------------------------------------
+ * D. IDENTIDADE GRÁFICA & RESET
+ * ----------------------------------------------------
+ */
+
+/* Cores [cite: 35, 37, 38] */
+:root {
+    --color-primary: #FF7043;
+    /* Laranja/Apetite */
+    --color-accent: #FFB86B;
+    --color-background: #FCF6F0;
+    --color-text: #2E2E2E;
+}
+
+/* Fontes [cite: 40, 41] */
+body {
+    font-family: 'Inter', 'Roboto', sans-serif;
+    /* Corpo */
+    color: var(--color-text);
+    background-color: var(--color-background);
+    margin: 0;
+    padding: 0;
+}
+
+h1,
+h2,
+h3 {
+    font-family: 'Playfair Display', 'Poppins', serif;
+    /* Títulos */
+    color: var(--color-text);
+}
+
+/* Reset básico */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+.container {
+    max-width: 1200px;
+    /* Largura máxima para o conteúdo desktop */
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/*
+ * ----------------------------------------------------
+ * A. CABEÇALHO (HEADER)
+ * ----------------------------------------------------
+ */
+
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+.logo {
+    margin: 0;
+    font-size: 1.8rem;
+    color: var(--color-primary);
+}
+
+.main-nav {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: var(--color-text);
+    padding: 5px 10px;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.nav-link:hover {
+    background-color: var(--color-accent);
+    color: white;
+}
+
+/* Esconder botão de menu em desktop */
+.menu-toggle {
+    display: none;
+}
+
+
+/*
+ * ----------------------------------------------------
+ * B. SEÇÃO DE BOAS-VINDAS
+ * ----------------------------------------------------
+ */
+
+.welcome-section {
+    text-align: center;
+    padding: 40px 0;
+}
+
+.welcome-title {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.welcome-text {
+    font-size: 1.1rem;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+/* Representação das Linhas Abstratas do Wireframe  */
+.abstract-lines {
+    height: 10px;
+    background: repeating-linear-gradient(to right,
+            var(--color-primary),
+            var(--color-primary) 10px,
+            transparent 10px,
+            transparent 20px);
+    width: 60%;
+    margin: 20px auto;
+    opacity: 0.5;
+}
+
+
+/*
+ * ----------------------------------------------------
+ * C. LAYOUT DOS CARDS DE RECEITA
+ * ----------------------------------------------------
+ */
+
+.recipe-list {
+    display: grid;
+    /* GRID para desktop: 4 colunas */
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+    padding-bottom: 50px;
+}
+
+.recipe-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.recipe-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card-image-placeholder {
+    /* Placeholder com ícone de imagem como no wireframe  */
+    height: 150px;
+    background-color: #eee;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+    color: #ccc;
+    margin-bottom: 15px;
+}
+
+.card-image-placeholder::before {
+    content: "📷";
+    /* Ícone de câmera/imagem */
+}
+
+.card-title {
+    font-size: 1.4rem;
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.card-description {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 15px;
+    min-height: 40px;
+    /* Ajuda a alinhar os botões */
+}
+
+.btn-go-to-recipe {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: var(--color-primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.btn-go-to-recipe:hover {
+    background-color: #e56038;
+    /* Tonalidade mais escura do primary */
+}
+
+
+/*
+ * ----------------------------------------------------
+ * D. RESPONSIVIDADE (MOBILE FIRST)
+ * ----------------------------------------------------
+ */
+
+@media (max-width: 768px) {
+    /* 1. LAYOUT EM MOBILE (Wireframe ) */
+
+    /* Na versão mobile, os cards ficam em uma única coluna */
+    .recipe-list {
+        grid-template-columns: 1fr;
+        padding: 0 20px 30px;
+        /* Padding nas laterais */
+    }
+
+    /* 2. CABEÇALHO EM MOBILE */
+
+    /* Esconder os links de navegação e mostrar o botão de menu */
+    .main-nav {
+        gap: 0;
+    }
+
+    .nav-link {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: block;
+        /* Mostrar o botão de menu */
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--color-text);
+        padding: 5px;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+    }
+
+    /* 3. Ajustes de Fonte/Tamanhos */
+    .welcome-title {
+        font-size: 2rem;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+
+    /* LAYOUT EM TABLET: 2 COLUNAS */
+    .recipe-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
