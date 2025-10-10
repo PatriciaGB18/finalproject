@@ -6,8 +6,8 @@ const app = express();
 const PORT = 3000; // Seu front-end (navegador) chamará esta porta
 
 // Chaves da Edamam (Substituídas pelos seus valores confirmados)
-const EDAMAM_APP_ID = "c2637b24"; 
-const EDAMAM_APP_KEY = "603a67ae453c2194befe227d95174018";
+const EDAMAM_APP_ID = "ff87c17b";
+const EDAMAM_APP_KEY = "ab6f277f716e6583839faed696023476";
 
 // Chaves do Conversor de Unidades (RapidAPI)
 const CONVERTER_KEY = "4450dedd5ccmsb6c810c90a3fac3p18c08cgnb56282818997b";
@@ -15,7 +15,7 @@ const CONVERTER_HOST = "measurement-units-converter.p.rapidapi.com";
 
 // Permite requisições do seu front-end (porta 8000 ou qualquer que seja)
 // Para testes locais, usamos '*'
-app.use(cors()); 
+app.use(cors());
 app.use(express.json()); // Permite ler o corpo das requisições JSON
 
 // ====================================================================
@@ -26,7 +26,7 @@ app.post('/api/nutrition', async (req, res) => {
     console.log('-> Proxy: Requisição de Nutrição Recebida');
 
     const ingredients = req.body.ingr;
-    
+
     // Constrói o corpo da requisição para a API Edamam
     const edamamBody = {
         title: "Recipe Analysis (Proxied)",
@@ -61,7 +61,7 @@ app.post('/api/nutrition', async (req, res) => {
 
 app.get('/api/convert', async (req, res) => {
     console.log('-> Proxy: Requisição de Conversão Recebida');
-    
+
     // Pega os parâmetros da URL que seu front-end enviou
     const { quantity, fromUnit, toUnit } = req.query;
 
@@ -85,7 +85,7 @@ app.get('/api/convert', async (req, res) => {
 
         const data = await apiResponse.json();
         res.status(apiResponse.status).json(data);
-        
+
     } catch (error) {
         console.error('Erro no proxy Conversor:', error);
         res.status(500).json({ error: 'Falha na comunicação com a API Conversor.' });

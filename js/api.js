@@ -21,39 +21,43 @@ const PROXY_URL = 'http://localhost:3000'; // Endereço do seu servidor proxy No
 
 // Função de conversão de unidade de medida. Chama o proxy Node.js.
 export async function convertMeasurement(value, fromUnit, toUnit, ingredientName = 'unknown') {
-    const fromUnitLower = fromUnit.toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, '');
-    const toUnitLower = toUnit.toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, '');
+    const fromUnitLower = fromUnit.toLowerCase();
+    const toUnitLower = toUnit.toLowerCase();
 
     // 1. Tenta a conversão Volume <-> Massa (usando densidade local se a API falhar)
-    if (fromUnitLower === 'cup' && (toUnitLower === 'g' || toUnitLower === 'gram' || toUnitLower === 'grams')) {
+    if (
+        (fromUnitLower === 'cup' && toUnitLower === 'g') ||
+        (fromUnitLower === 'cup' && toUnitLower === 'grams')
+    ) {
         // Tenta encontrar a densidade pelo nome do ingrediente
         const key = Object.keys(DENSITIES).find(k => ingredientName.toLowerCase().includes(k));
         const density = key ? DENSITIES[key] : DENSITIES.water; // Usa água como default seguro
 
         // Retorna a conversão baseada na densidade (para simular a API)
-        // 1 cup = 240 ml, density is stored in g per cup already in our DENSITIES
         return {
             success: true,
             data: {
-                value: value * (density) // density already g per cup
+                value: value * (density / 240) // 240ml por cup, density é g/cup
             }
         };
     }
 
     // 2. Se não for conversão Volume <-> Massa, tenta o proxy da RapidAPI
     try {
+        // Note: server.js espera os parâmetros 'from', 'to' e 'value'
         const response = await fetch(
-            `${PROXY_URL}/api/convert?quantity=${value}&fromUnit=${fromUnit}&toUnit=${toUnit}`
+            `${PROXY_URL}/api/convert?from=${encodeURIComponent(fromUnit)}&to=${encodeURIComponent(toUnit)}&value=${encodeURIComponent(value)}`
         );
 
         const data = await response.json();
 
-        if (response.ok && data.result) {
-            return { success: true, data: { value: data.result } };
+        if (response.ok) {
+            // Retorna valor convertido e também o JSON bruto para depuração/UI
+            const valueResult = data.result !== undefined ? data.result : (data.value || null);
+            return { success: true, data: { value: valueResult, raw: data } };
         } else {
             console.warn(`Conversão via API falhou (Proxy rodando): ${data.error || 'Resposta inválida.'}`);
-            // Fallback para conversão simples se a API RapidAPI falhar
-            return { success: false, message: 'Falha na API de Conversão. Usando fallback de volume.' };
+            return { success: false, message: 'Falha na API de Conversão. Usando fallback de volume.', raw: data };
         }
     } catch (error) {
         console.error("Erro de rede ao conectar com o Proxy de Conversão:", error);

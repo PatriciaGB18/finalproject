@@ -495,18 +495,23 @@ h3 {
  */
 
 .modal {
-    display: none;
-    /* Hidden by default */
+    /* Use the .hidden class to hide/show modals. Default is visible/flex centered */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: fixed;
     z-index: 100;
-    /* Stays on top */
     left: 0;
     top: 0;
     width: 100%;
     height: 100%;
     overflow: auto;
     background-color: rgba(0, 0, 0, 0.5);
-    /* Black w/ opacity */
+}
+
+/* Hidden helper used by the JS to hide modals */
+.modal.hidden {
+    display: none !important;
 }
 
 .modal-content {
@@ -653,6 +658,63 @@ h3 {
     align-items: center;
     font-size: 3rem;
     color: #ccc;
+}
+
+/* Hero image on recipe detail page (used by recipe.html, id=recipe-hero-image) */
+.hero-image-placeholder {
+    height: 420px;
+    width: 100%;
+    background-color: #eee;
+    border-radius: 12px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 24px;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    color: white;
+}
+
+.hero-image-placeholder .recipe-hero-title {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    text-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+/* Ensure hero container positions children absolutely for img fallback */
+.hero-image-placeholder {
+    position: relative;
+    overflow: hidden;
+}
+
+.recipe-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    z-index: 0;
+    /* behind overlay */
+}
+
+.hero-image-placeholder .recipe-hero-title {
+    position: relative;
+    z-index: 2;
+}
+
+/* optional dark overlay for readability */
+.hero-image-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.15));
+    z-index: 1;
+    /* overlay above image, below title */
+    pointer-events: none;
 }
 
 /* 2-column layout for ingredients/instructions on large screens */
@@ -986,4 +1048,40 @@ pode ignorar isso, mas se não, precisa do CSS completo):
     object-fit: cover;
     /* Garante que a imagem preencha o espaço sem distorcer as proporções */
     border-radius: 8px 8px 0 0;
+}
+
+/* Nutrition modal table styling */
+.nutrition-table-wrapper {
+    overflow-x: auto;
+    margin-top: 8px;
+}
+
+.nutrition-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.nutrition-table thead th {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid #eee;
+    color: var(--color-primary);
+}
+
+.nutrition-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.nutrition-key {
+    font-weight: 600;
+}
+
+.nutrition-value {
+    min-width: 90px;
+}
+
+.nutrition-table tr:hover td {
+    background: #fafafa;
 }

@@ -49,7 +49,7 @@ function createRecipeCard(recipe) {
                 <div class="card-tags">
                     ${renderTags(recipe)}
                 </div>
-                <a href="recipe.html?id=${recipe.id}" class="view-recipe-link">Ver Receita</a>
+                <a href="recipe.html?id=${recipe.id}" class="view-recipe-link">View Recipe</a>
             </div>
         </div>
     `;
@@ -79,26 +79,37 @@ function applyFilters() {
     const difficultyFilter = document.getElementById('filter-difficulty');
     const dietFilter = document.getElementById('filter-diet');
 
-    const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
-    const maxTime = timeFilter ? parseInt(timeFilter.value) : Infinity;
-    const selectedDifficulty = difficultyFilter ? difficultyFilter.value : '';
-    const selectedDiet = dietFilter ? dietFilter.value : '';
+    const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const timeValue = timeFilter ? timeFilter.value : '';
+    const maxTime = timeValue && timeValue !== 'more' ? parseInt(timeValue) : Infinity;
+    const moreThan = timeValue === 'more';
+    const selectedDifficulty = difficultyFilter ? (difficultyFilter.value || '') : '';
+    const selectedDiet = dietFilter ? (dietFilter.value || '') : '';
+
+    // Tokeniza a busca por espaços e filtra tokens vazios (ex: ao pesquisar 'banana cake')
+    const searchTokens = searchTerm ? searchTerm.split(/\s+/).filter(Boolean) : [];
 
     filteredRecipes = RECIPES.filter(recipe => {
-        // 1. Filtro de Busca (Nome ou Ingrediente)
-        const matchesSearch =
-            !searchTerm ||
-            recipe.title.toLowerCase().includes(searchTerm) ||
-            recipe.ingredients.some(ing => ing.toLowerCase().includes(searchTerm));
+        // 1. Filtro de Busca (todas os tokens devem aparecer no título OU em algum ingrediente)
+        let matchesSearch = true;
+        if (searchTokens.length > 0) {
+            matchesSearch = searchTokens.every(token => {
+                const inTitle = recipe.title && recipe.title.toLowerCase().includes(token);
+                const inIngredients = recipe.ingredients && recipe.ingredients.some(ing => ing.toLowerCase().includes(token));
+                return inTitle || inIngredients;
+            });
+        }
 
         // 2. Filtro de Tempo
-        const matchesTime = maxTime === Infinity || recipe.prepTimeMinutes <= maxTime;
+        // 2. Filtro de Tempo: trata 'more' como maior que o maior valor listado (90)
+        const recipeTime = typeof recipe.prepTimeMinutes === 'number' ? recipe.prepTimeMinutes : Infinity;
+        const matchesTime = (!moreThan && (maxTime === Infinity || recipeTime <= maxTime)) || (moreThan && recipeTime > 90);
 
         // 3. Filtro de Dificuldade
-        const matchesDifficulty = !selectedDifficulty || recipe.difficulty === selectedDifficulty;
+        const matchesDifficulty = !selectedDifficulty || (recipe.difficulty && recipe.difficulty.toLowerCase() === selectedDifficulty.toLowerCase());
 
         // 4. Filtro de Dieta
-        const matchesDiet = !selectedDiet || (recipe.diet && recipe.diet.includes(selectedDiet));
+        const matchesDiet = !selectedDiet || (recipe.diet && recipe.diet.some(d => d.toLowerCase() === selectedDiet.toLowerCase()));
 
         return matchesSearch && matchesTime && matchesDifficulty && matchesDiet;
     });
