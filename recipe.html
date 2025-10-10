@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Details | Recipe Site</title>
+    <!-- Link styles from the main file -->
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="main-header">
+        <h1 class="logo"><a href="index.html">Recipe Site</a></h1>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="favorites.html" id="favorites-link" class="nav-link">Favorites</a>
+            <button class="menu-toggle" aria-label="Menu">☰</button>
+        </nav>
+    </header>
+
+    <main class="container recipe-detail-container">
+        <!-- Estrutura Principal da Receita -->
+        <section class="recipe-hero">
+            <!-- ID para a Imagem de Fundo (Preenchido pelo JS) -->
+            <div id="recipe-hero-image" class="hero-image-placeholder">
+                <h1 id="recipe-title" class="recipe-hero-title"></h1>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="recipe-actions">
+                <button id="favorite-btn" class="action-btn"></button>
+                <button id="nutrition-btn" class="action-btn bg-indigo-500 hover:bg-indigo-600">View Nutrition</button>
+                <button id="convert-btn" class="action-btn bg-gray-500 hover:bg-gray-600">Convert Units</button>
+            </div>
+        </section>
+
+        <section class="recipe-meta-data">
+            <p id="recipe-description" class="description-text"></p>
+            <div class="meta-container">
+                <div class="meta-item">
+                    <span class="meta-label">Time:</span>
+                    <span id="prep-time" class="meta-value"></span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Servings:</span>
+                    <span id="servings" class="meta-value"></span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Tags/Difficulty:</span>
+                    <!-- O JS renderiza as tags coloridas aqui -->
+                    <div id="difficulty" class="meta-value"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="recipe-details-grid">
+            <!-- INGREDIENTES -->
+            <section class="ingredients-section">
+                <h2 class="section-title">Ingredients</h2>
+                <ul id="ingredients-list" class="styled-list">
+                    <!-- Lista de ingredientes será injetada aqui -->
+                </ul>
+            </section>
+
+            <!-- INSTRUÇÕES -->
+            <section class="instructions-section">
+                <h2 class="section-title">Instructions</h2>
+                <ol id="steps-list" class="styled-list instruction-steps">
+                    <!-- Lista de passos será injetada aqui -->
+                </ol>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Modal para todas as chamadas de API (Nutrição/Conversão) -->
+    <div id="api-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2 id="modal-title" class="modal-title"></h2>
+            <div id="modal-content">
+                <!-- Conteúdo (nutrição ou conversão) é injetado aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAVE FINAL: Esta linha faz o js/recipe.js rodar e ativar os botões -->
+    <script type="module" src="js/recipe.js"></script>
+
+</body>
+
+</html>

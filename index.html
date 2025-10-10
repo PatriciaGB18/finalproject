@@ -1,73 +1,89 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 
 <head>
+       
     <meta charset="UTF-8">
+       
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recipe Site | Sabores & Mais</title>
-    <link rel="stylesheet" href="css/styles.css">
+        <title>Recipe Site | Flavors & More</title>
+        <!-- Links for Google Fonts -->
+       
     <link rel="preconnect" href="https://fonts.googleapis.com">
+       
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
+       
+    <link        
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&display=swap"
-        rel="stylesheet">
+                rel="stylesheet">
+
+        <!-- Linking my styles -->
+       
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
 
-    <header class="main-header">
-        <h1 class="logo">Recipe Site</h1>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-link">Home</a>
-            <a href="recipes.html" class="nav-link">Recipes</a>
-            <button class="menu-toggle" aria-label="Menu">☰</button>
-        </nav>
-    </header>
+        <header class="main-header">
+                <h1 class="logo">Recipe Site</h1>
+                <nav class="main-nav">
+                        <a href="index.html" class="nav-link">Home</a>
+                        <a href="favorites.html" class="nav-link">Favorites</a>
+                        <button class="menu-toggle" aria-label="Menu">☰</button>
+                    </nav>
+            </header>
 
-    <main class="container">
+        <main class="container">
 
-        <section class="welcome-section">
-            <h2 class="welcome-title">Welcome to Recipe Site</h2>
-            <p class="welcome-text">Flavors & More. Um site com receitas que faço para minha família, bem como receitas
-                populares do Brasil.</p>
-            <div class="abstract-lines"></div>
-        </section>
+                <!-- Welcome Section -->
+                <section class="welcome-section">
+                        <h2 class="welcome-title">Welcome to Recipe Site</h2>
+                        <p class="welcome-text">Flavors & More. A site with recipes I make for my family, as well as
+                popular recipes from Brazil.</p>
+                        <div class="abstract-lines"></div>
+                    </section>
 
-        <section class="recipe-list">
+                <!-- Search and Filter Section -->
+                <section class="search-filter-section">
+                        <input type="text" id="recipe-search" placeholder="Search by name or ingredient..."            
+                    aria-label="Search recipes">
 
-            <div class="recipe-card">
-                <div class="card-image-placeholder"></div>
-                <h3 class="card-title">Chocolate Cake</h3>
-                <p class="card-description">A rich and moist chocolate cake, perfect for any occasion.</p>
-                <a href="recipe.html" class="btn-go-to-recipe">GO TO RECIPE</a>
-            </div>
+                        <div class="filters">
+                                <select id="filter-time" aria-label="Filter by preparation time">
+                                        <option value="">Time (All)</option>
+                                        <option value="30">Up to 30 min</option>
+                                        <option value="60">Up to 1 hour</option>
+                                        <option value="90">Up to 1.5 hours</option>
+                                        <option value="120">More than 1.5 hours</option>
+                                    </select>
 
-            <div class="recipe-card">
-                <div class="card-image-placeholder"></div>
-                <h3 class="card-title">Caramelized Banana Cake</h3>
-                <p class="card-description">Sweet bananas caramelized to perfection in a delicious cake.</p>
-                <a href="recipe.html" class="btn-go-to-recipe">GO TO RECIPE</a>
-            </div>
+                                <select id="filter-difficulty" aria-label="Filter by difficulty">
+                                        <option value="">Difficulty (All)</option>
+                                        <option value="Easy">Easy</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Hard">Hard</option>
+                                    </select>
 
-            <div class="recipe-card">
-                <div class="card-image-placeholder"></div>
-                <h3 class="card-title">White Sauce</h3>
-                <p class="card-description">A creamy and flavorful sauce, perfect for pasta and more.</p>
-                <a href="recipe.html" class="btn-go-to-recipe">GO TO RECIPE</a>
-            </div>
+                                <!-- Future Filter: Diet (optional) -->
+                                <select id="filter-diet" aria-label="Filter by diet">
+                                        <option value="">Diet (All)</option>
+                                        <option value="Vegetarian">Vegetarian</option>
+                                        <option value="Gluten-Free">Gluten-Free</option>
+                                    </select>
+                            </div>
+                    </section>
 
-            <div class="recipe-card">
-                <div class="card-image-placeholder"></div>
-                <h3 class="card-title">Italian Pasta</h3>
-                <p class="card-description">Classic pasta dish with homemade tomato sauce and fresh herbs.</p>
-                <a href="recipe.html" class="btn-go-to-recipe">GO TO RECIPE</a>
-            </div>
+                <!-- Recipe List (Corrigido com ID) -->
+                <section class="recipe-list" id="recipes-grid">
+                        <!-- Dynamic cards will be inserted here by js/ui.js -->
+                    </section>
 
-        </section>
-    </main>
-    <script src="js/storage.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/ui.js"></script>
+            </main>
+
+        <!-- Carregar apenas o módulo principal (ui.js), que importa os outros -->
+       
+    <script type="module" src="js/ui.js"></script>
+
 </body>
 
 </html>

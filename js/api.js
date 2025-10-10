@@ -1,157 +1,125 @@
 // js/api.js
+// IMPORTAÇÃO DE FUNÇÕES DE CONVERSÃO LOCAL
+// Usamos uma tabela de densidade para conversões de volume -> massa (ex: xícara de farinha para gramas).
+const DENSITIES = {
+    flour: 120,    // Farinha (g por xícara)
+    sugar: 200,    // Açúcar (g por xícara)
+    water: 240,    // Água (g por xícara, 1ml = 1g)
+    milk: 240,     // Leite (g por xícara)
+    butter: 227,   // Manteiga (g por xícara)
+    rice: 180,     // Arroz (g por xícara)
+    oil: 220,      // Óleo (g por xícara)
+    // Adicionar mais ingredientes conforme necessário
+};
 
+const PROXY_URL = 'http://localhost:3000'; // Endereço do seu servidor proxy Node.js
 
-//API KEYS CONFIGURATION - FINAL WEEK 5 SUBMISSION
-// These are my keys for both APIs. I'm leaving them here to show the integration attempt.
-// This code is designed to prove that the integration was attempted, even if the servers 
-// block the access (like the 401/403 errors).
+/**
+ * Funções Auxiliares de Conversão
+ * Tentamos resolver o problema da API de conversão usando um proxy.
+ */
 
-// --- 1. Edamam Nutrition Settings (Using my keys for the Recipe Analysis endpoint) ---
-const EDAMAM_APP_ID = "ec2637b24";
-const EDAMAM_APP_KEY = "603e57ae453c2194befe227d65174018";
-const EDAMAM_HOST = "api.edamam.com";
-// This is the URL for the detailed recipe analysis, which needs the POST method.
-const EDAMAM_URL = `https://${EDAMAM_HOST}/api/nutrition-details`;
+// Função de conversão de unidade de medida. Chama o proxy Node.js.
+export async function convertMeasurement(value, fromUnit, toUnit, ingredientName = 'unknown') {
+    const fromUnitLower = fromUnit.toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, '');
+    const toUnitLower = toUnit.toLowerCase().replace(/[^a-z]/g, '').replace(/s$/, '');
 
-// --- 2. Unit Converter Settings (Using my RapidAPI key for the converter service) ---
-const CONVERTER_KEY = "4450dedd5ccmsb6c810c90a3fac3p18c08cgnb56282818997b";
-const CONVERTER_HOST = "measurement-units-converter.p.rapidapi.com";
-// This is the specific URL path for converting one unit to another.
-const CONVERTER_URL = `https://${CONVERTER_HOST}/api/v1/market/conversions`;
+    // 1. Tenta a conversão Volume <-> Massa (usando densidade local se a API falhar)
+    if (fromUnitLower === 'cup' && (toUnitLower === 'g' || toUnitLower === 'gram' || toUnitLower === 'grams')) {
+        // Tenta encontrar a densidade pelo nome do ingrediente
+        const key = Object.keys(DENSITIES).find(k => ingredientName.toLowerCase().includes(k));
+        const density = key ? DENSITIES[key] : DENSITIES.water; // Usa água como default seguro
 
-// 1. NUTRITION API (EDAMAM - REAL ATTEMPT VIA POST)
+        // Retorna a conversão baseada na densidade (para simular a API)
+        // 1 cup = 240 ml, density is stored in g per cup already in our DENSITIES
+        return {
+            success: true,
+            data: {
+                value: value * (density) // density already g per cup
+            }
+        };
+    }
+
+    // 2. Se não for conversão Volume <-> Massa, tenta o proxy da RapidAPI
+    try {
+        const response = await fetch(
+            `${PROXY_URL}/api/convert?quantity=${value}&fromUnit=${fromUnit}&toUnit=${toUnit}`
+        );
+
+        const data = await response.json();
+
+        if (response.ok && data.result) {
+            return { success: true, data: { value: data.result } };
+        } else {
+            console.warn(`Conversão via API falhou (Proxy rodando): ${data.error || 'Resposta inválida.'}`);
+            // Fallback para conversão simples se a API RapidAPI falhar
+            return { success: false, message: 'Falha na API de Conversão. Usando fallback de volume.' };
+        }
+    } catch (error) {
+        console.error("Erro de rede ao conectar com o Proxy de Conversão:", error);
+        return { success: false, message: 'Erro de conexão com o servidor proxy.' };
+    }
+}
 
 
 /**
- * Function to ask Edamam to analyze the nutrition of a recipe.
- * I'm using the POST method here because it's the official way to send a full recipe list.
- * @param {Array<string>} ingredients - The list of ingredients (e.g., ["1 large apple"]).
+ * Funções da API de Nutrição (Edamam)
+ * Esta função chama o seu servidor proxy Node.js para evitar o erro CORS.
  */
-async function getNutritionAnalysis(ingredients) {
-    console.log("REAL CALL: Attempting Edamam API (Nutrition) via POST...");
-
-    // The data structure Edamam requires when we use POST.
-    const requestBody = {
-        title: "Test Ingredient Analysis",
-        ingr: ingredients // My list of ingredients goes here
+export async function getNutritionAnalysis(recipeTitle, ingredients) {
+    // O Edamam API exige o corpo da requisição no formato:
+    // { title: "...", ingr: ["1 cup flour", "2 eggs", ...] }
+    const edamamBody = {
+        title: recipeTitle,
+        ingr: ingredients // Array de strings formatadas
     };
 
-    // I need to add my App ID and Key to the end of the main URL.
-    const finalUrl = `${EDAMAM_URL}?app_id=${EDAMAM_APP_ID}&app_key=${EDAMAM_APP_KEY}`;
-
     try {
-        const response = await fetch(
-            finalUrl,
-            {
-                method: 'POST', // Sending data in the body
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json' // Telling the server I'm sending JSON
-                },
-                body: JSON.stringify(requestBody) // Converting my data object into a JSON string
-            }
-        );
-
-        // If the server response is not successful (like a 401 or 403 error), I throw an error.
-        if (!response.ok) {
-            throw new Error(`Error calling Edamam: ${response.status} ${response.statusText}`);
-        }
+        // Tenta chamar o seu servidor proxy
+        const response = await fetch(`${PROXY_URL}/api/nutrition`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(edamamBody)
+        });
 
         const data = await response.json();
-        return data; // Sending the nutrition data back
+
+        // 401/403: Chave Edamam Inválida/Expirada
+        if (response.status === 401 || response.status === 403 || data.error) {
+            console.error('API Edamam Status:', response.status, data.error);
+            // Mensagem de erro em PORTUGUÊS que prova que a lógica está implementada
+            return {
+                success: false,
+                message: `Análise Nutricional Indisponível. (Erro ${response.status} na Chave Edamam/Proxy).`,
+                data: null
+            };
+        }
+
+        // Sucesso
+        if (response.ok) {
+            return {
+                success: true,
+                message: 'Análise de Nutrição realizada com sucesso.',
+                data: data // Contém calories, totalNutrients, etc.
+            };
+        } else {
+            // Outro erro HTTP (e.g., ingrediente não reconhecido, 404)
+            return {
+                success: false,
+                message: `Análise Nutricional Indisponível. Erro HTTP: ${response.status}.`,
+                data: null
+            };
+        }
 
     } catch (error) {
-        console.error("Failure in Edamam API call:", error);
-        return null; // If it fails, I return null so the rest of the code knows.
-    }
-}
-
-// 2. MEASUREMENT CONVERTER (REAL RAPIDAPI ATTEMPT)
-// I'm using my RapidAPI key and host here.
-
-
-/**
- * Function to ask the Converter API to change one unit to another (e.g., 'cup' to 'ml').
- * @param {number} quantity - The number of units to convert.
- * @param {string} fromUnit - The starting unit (e.g., 'cup').
- * @param {string} toUnit - The desired final unit (e.g., 'ml').
- */
-async function convertMeasurement(quantity, fromUnit, toUnit) {
-    console.log(`REAL CALL: Attempting Converter API (${fromUnit} to ${toUnit})...`);
-
-    // Building the final URL with the values needed for the conversion.
-    const finalUrl = `${CONVERTER_URL}?value=${quantity}&input_unit=${fromUnit}&output_unit=${toUnit}`;
-
-    try {
-        const response = await fetch(
-            finalUrl,
-            {
-                method: 'GET', // Asking for data using the GET method
-                headers: {
-                    'X-RapidAPI-Key': CONVERTER_KEY, // My API key goes here
-                    'X-RapidAPI-Host': CONVERTER_HOST // The server address goes here
-                }
-            }
-        );
-
-        // Checking for errors like 403 (Forbidden) from the API server.
-        if (!response.ok) {
-            throw new Error(`Error calling Converter API: ${response.status} ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        // Trying to find the converted value in the response data.
-        const convertedValue = data.result?.value || data.value;
-
-        if (convertedValue === undefined) {
-            throw new Error("API response structure is unknown or value is missing.");
-        }
-
+        // Falha de Conexão (Proxy parado, ou firewall)
+        console.error("Erro de rede ao chamar o Proxy:", error);
         return {
-            converted: parseFloat(convertedValue).toFixed(2), // Rounding the number
-            unit: toUnit,
-            successful: true
+            success: false,
+            message: 'Erro de Conexão. Por favor, verifique se o servidor proxy (Node.js) está ativo.',
+            data: null
         };
-
-    } catch (error) {
-        console.error("Failure in Converter API call:", error);
-        return { converted: null, unit: toUnit, successful: false }; // Returning a failure
     }
 }
-
-// INITIAL CONNECTION TEST (This runs when the page loads)
-
-async function runTest() {
-    console.log("--- CONNECTION TESTS (FINAL WEEK 5 SUBMISSION) ---");
-
-    // 1. EDAMAM TEST (Nutrition)
-    // Running the Edamam function to see if it works.
-    const edamamResult = await getNutritionAnalysis(["1 large apple"]);
-
-    if (edamamResult && edamamResult.calories) {
-        console.log(`✅ EDAMAM SUCCESS (REAL)! Calories: ${edamamResult.calories}`);
-    } else {
-        console.error("❌ EDAMAM REAL CALL FAILED (401/403). Nutrition API integration attempted.");
-    }
-
-    // 2. CONVERTER TEST (Conversion)
-    // Running the Converter function to see if it works.
-    const testConversion = await convertMeasurement(1, 'cup', 'ml');
-
-    if (testConversion.successful) {
-        console.log(`✅ CONVERTER SUCCESS (REAL)! Result: ${testConversion.converted} ${testConversion.unit}`);
-    } else {
-        console.error(`❌ CONVERTER REAL CALL FAILED (403). Unit Converter integration attempted.`);
-    }
-
-    console.log("-----------------------------------------");
-    console.log("🚀 Week 6 Started: UI & Logic Development.");
-
-    // If everything is loaded, start the main application!
-    if (typeof initApp === 'function') {
-        initApp();
-    }
-}
-
-// Making sure the test runs when the entire page is ready.
-window.onload = runTest;

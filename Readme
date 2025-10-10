@@ -1,0 +1,58 @@
+Family Recipes - Week 6: Core Features and API Proxy
+This project is a recipe website developed as part of the [Course/Bootcamp Name], focusing on demonstrating the integration of external APIs (Nutrition Analysis and Unit Conversion) using a Node.js proxy server to overcome CORS (Cross-Origin Resource Sharing) security restrictions.
+
+🚀 Week 6 Status (Feature Focus)
+In this phase, the project reached a functional state, covering the following key areas:
+
+Responsive Layout: Implemented the responsive layout for the homepage (index.html) and recipe detail page (recipe.html).
+
+Search and Filters: Functionality for searching by recipe name and ingredient, as well as filtering by preparation time and difficulty, has been implemented.
+
+Favorites Logic: The js/storage.js module is set up to save and retrieve favorite recipes using localStorage.
+
+Backend API Proxy: The Node.js proxy server (server.js) is configured and operational to handle external API calls.
+
+🛠️ Technologies Used
+Frontend: HTML5, CSS3, JavaScript (ES6 Modules).
+
+Backend (Proxy): Node.js, Express, node-fetch, cors.
+
+Styling: Custom CSS.
+
+Integrated APIs (via Proxy):
+
+Edamam Nutrition Analysis API: Used to calculate the nutritional value of recipe ingredients.
+
+[Unit Converter API Name] (RapidAPI): Used for unit conversions (e.g., cups to grams).
+
+⚙️ How to Run the Project (Proxy Setup)
+For the project to function correctly, the Node.js proxy server must be active to prevent CORS errors during API calls.
+
+Prerequisites
+Node.js must be installed on your system.
+
+Your API keys (Edamam and RapidAPI) must be correctly inserted into the server.js file.
+
+Installation and Execution Steps
+Open your terminal in the root directory of the project.
+
+Install dependencies listed in package.json:
+
+npm install
+
+Start the Proxy Server: This terminal must remain open and running while you use the website.
+
+npm start
+
+The server will run at http://localhost:3000.
+
+Access the Frontend: Open your index.html file in your browser (e.g., by double-clicking it or using Live Server).
+
+💡 Next Steps (Week 7 - Finalization)
+The focus for Week 7 will be final debugging, design, and UX refinement:
+
+Final UX Polish: Ensuring the Unit Conversion functionality is intuitive.
+
+Design Review: Applying final styles for a professional presentation.
+
+Final Documentation: Creating detailed technical documentation.

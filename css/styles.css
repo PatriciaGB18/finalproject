@@ -1,22 +1,21 @@
-/*
- * ----------------------------------------------------
- * D. IDENTIDADE GRÁFICA & RESET
+/* * ----------------------------------------------------
+ * IDENTIDADE GRÁFICA & RESET
  * ----------------------------------------------------
  */
 
-/* Cores [cite: 35, 37, 38] */
+/* Colors */
 :root {
     --color-primary: #FF7043;
-    /* Laranja/Apetite */
+    /* Orange/Appetizing */
     --color-accent: #FFB86B;
     --color-background: #FCF6F0;
     --color-text: #2E2E2E;
 }
 
-/* Fontes [cite: 40, 41] */
+/* Fonts */
 body {
     font-family: 'Inter', 'Roboto', sans-serif;
-    /* Corpo */
+    /* Body */
     color: var(--color-text);
     background-color: var(--color-background);
     margin: 0;
@@ -27,11 +26,11 @@ h1,
 h2,
 h3 {
     font-family: 'Playfair Display', 'Poppins', serif;
-    /* Títulos */
+    /* Titles */
     color: var(--color-text);
 }
 
-/* Reset básico */
+/* Basic Reset */
 *,
 *::before,
 *::after {
@@ -40,14 +39,13 @@ h3 {
 
 .container {
     max-width: 1200px;
-    /* Largura máxima para o conteúdo desktop */
+    /* Max width for desktop content */
     margin: 0 auto;
     padding: 0 20px;
 }
 
-/*
- * ----------------------------------------------------
- * A. CABEÇALHO (HEADER)
+/* * ----------------------------------------------------
+ * HEADER
  * ----------------------------------------------------
  */
 
@@ -57,6 +55,7 @@ h3 {
     align-items: center;
     padding: 20px;
     border-bottom: 1px solid #ddd;
+    background-color: white;
 }
 
 .logo {
@@ -76,6 +75,7 @@ h3 {
     padding: 5px 10px;
     border-radius: 4px;
     transition: background-color 0.3s;
+    font-weight: 500;
 }
 
 .nav-link:hover {
@@ -83,25 +83,24 @@ h3 {
     color: white;
 }
 
-/* Esconder botão de menu em desktop */
+/* Hide menu button on desktop */
 .menu-toggle {
     display: none;
 }
 
 
-/*
- * ----------------------------------------------------
- * B. SEÇÃO DE BOAS-VINDAS
+/* * ----------------------------------------------------
+ * WELCOME SECTION
  * ----------------------------------------------------
  */
 
 .welcome-section {
     text-align: center;
-    padding: 40px 0;
+    padding: 40px 0 20px;
 }
 
 .welcome-title {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 5vw, 2.5rem);
     margin-bottom: 10px;
 }
 
@@ -111,7 +110,7 @@ h3 {
     margin-bottom: 20px;
 }
 
-/* Representação das Linhas Abstratas do Wireframe  */
+/* Wireframe abstract lines representation */
 .abstract-lines {
     height: 10px;
     background: repeating-linear-gradient(to right,
@@ -125,113 +124,195 @@ h3 {
 }
 
 
-/*
+/* * ----------------------------------------------------
+ * SEARCH AND FILTER SECTION (NEW)
  * ----------------------------------------------------
- * C. LAYOUT DOS CARDS DE RECEITA
+ */
+
+.search-filter-section {
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    /* Stacks elements on mobile */
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+#recipe-search {
+    width: 100%;
+    max-width: 600px;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.filters select {
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: white;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    min-width: 150px;
+}
+
+
+/* * ----------------------------------------------------
+ * RECIPE LIST (CARDS)
  * ----------------------------------------------------
  */
 
 .recipe-list {
     display: grid;
-    /* GRID para desktop: 4 colunas */
-    grid-template-columns: repeat(4, 1fr);
+    /* GRID for desktop: 4 columns */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 30px;
     padding-bottom: 50px;
 }
 
 .recipe-card {
     background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    padding: 20px;
     text-align: center;
-    transition: transform 0.3s;
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .recipe-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
 }
 
 .card-image-placeholder {
-    /* Placeholder com ícone de imagem como no wireframe  */
-    height: 150px;
+    height: 180px;
     background-color: #eee;
-    border-radius: 6px;
+    border-radius: 8px;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 2rem;
+    font-size: 2.5rem;
     color: #ccc;
     margin-bottom: 15px;
+    position: relative;
+    overflow: hidden;
 }
 
+/* Simple graphic placeholder */
 .card-image-placeholder::before {
-    content: "📷";
-    /* Ícone de câmera/imagem */
+    content: "🍽️";
 }
 
 .card-title {
-    font-size: 1.4rem;
+    font-size: 1.5rem;
     margin-top: 0;
     margin-bottom: 5px;
 }
 
 .card-description {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     color: #666;
     margin-bottom: 15px;
     min-height: 40px;
-    /* Ajuda a alinhar os botões */
+    flex-grow: 1;
+    /* Pushes button to the bottom */
 }
 
-.btn-go-to-recipe {
+/* Tags Styling */
+.card-tags {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.tag {
     display: inline-block;
-    padding: 10px 20px;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.time-tag {
+    background-color: var(--color-accent);
+    color: var(--color-text);
+}
+
+.difficulty-tag {
+    background-color: #4CAF50;
+    /* Green */
+    color: white;
+}
+
+.diet-tag {
+    background-color: #03A9F4;
+    /* Blue */
+    color: white;
+}
+
+
+.btn-go-to-recipe {
+    display: block;
+    width: 100%;
+    padding: 12px 20px;
     background-color: var(--color-primary);
     color: white;
     text-decoration: none;
-    border-radius: 5px;
+    border-radius: 8px;
     font-weight: bold;
     transition: background-color 0.3s;
+    margin-top: 15px;
 }
 
 .btn-go-to-recipe:hover {
     background-color: #e56038;
-    /* Tonalidade mais escura do primary */
 }
 
 
-/*
- * ----------------------------------------------------
- * D. RESPONSIVIDADE (MOBILE FIRST)
+/* * ----------------------------------------------------
+ * RESPONSIVENESS (MEDIA QUERIES)
  * ----------------------------------------------------
  */
 
 @media (max-width: 768px) {
-    /* 1. LAYOUT EM MOBILE (Wireframe ) */
+    /* 1. LAYOUT ON MOBILE */
 
-    /* Na versão mobile, os cards ficam em uma única coluna */
     .recipe-list {
         grid-template-columns: 1fr;
         padding: 0 20px 30px;
-        /* Padding nas laterais */
     }
 
-    /* 2. CABEÇALHO EM MOBILE */
-
-    /* Esconder os links de navegação e mostrar o botão de menu */
-    .main-nav {
-        gap: 0;
+    /* 2. HEADER ON MOBILE */
+    .main-header {
+        padding: 15px 20px;
     }
 
+    .logo {
+        font-size: 1.5rem;
+    }
+
+    /* Hide links and show menu button */
     .nav-link {
         display: none;
     }
 
     .menu-toggle {
         display: block;
-        /* Mostrar o botão de menu */
         background: none;
         border: none;
         font-size: 1.5rem;
@@ -240,20 +321,669 @@ h3 {
         padding: 5px;
     }
 
-    .logo {
-        font-size: 1.5rem;
+    /* 3. SEARCH/FILTERS ON MOBILE */
+    .search-filter-section {
+        padding: 10px 20px;
     }
 
-    /* 3. Ajustes de Fonte/Tamanhos */
-    .welcome-title {
-        font-size: 2rem;
+    .filters {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .filters select {
+        width: 100%;
+        min-width: unset;
     }
 }
 
 @media (min-width: 769px) and (max-width: 1024px) {
 
-    /* LAYOUT EM TABLET: 2 COLUNAS */
+    /* LAYOUT ON TABLET: 2 COLUMNS */
     .recipe-list {
         grid-template-columns: repeat(2, 1fr);
     }
+}
+
+/* * ----------------------------------------------------
+ * RECIPE DETAIL PAGE (recipe.html)
+ * ----------------------------------------------------
+ */
+
+.recipe-detail-container {
+    padding-top: 40px;
+    padding-bottom: 80px;
+}
+
+.recipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.recipe-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0;
+    line-height: 1.1;
+}
+
+.favorite-btn {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 5px;
+    transition: transform 0.2s;
+}
+
+.favorite-btn:hover {
+    transform: scale(1.1);
+}
+
+.recipe-meta span {
+    display: inline-block;
+    background-color: var(--color-accent);
+    color: var(--color-text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-right: 10px;
+    font-weight: 500;
+}
+
+.recipe-image-placeholder {
+    height: 350px;
+    width: 100%;
+    background-color: #eee;
+    border-radius: 12px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    color: #ccc;
+}
+
+/* 2-column layout for ingredients/instructions on large screens */
+.recipe-sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 40px;
+}
+
+.recipe-sections h2 {
+    font-size: 1.8rem;
+    color: var(--color-primary);
+    margin-bottom: 15px;
+}
+
+.ingredients-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.ingredients-section li {
+    padding: 8px 0;
+    border-bottom: 1px dashed #ddd;
+    font-size: 1.1rem;
+}
+
+.instructions-section ol {
+    padding-left: 20px;
+}
+
+.instructions-section li {
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+/* Servings control and action buttons */
+.servings-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+
+#servings-input {
+    width: 60px;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.action-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-size: 1rem;
+}
+
+.primary-btn {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.secondary-btn {
+    background-color: var(--color-accent);
+    color: var(--color-text);
+    border: 1px solid var(--color-text);
+}
+
+
+/* * ----------------------------------------------------
+ * MODALS (Unit Converter, Nutrition)
+ * ----------------------------------------------------
+ */
+
+.modal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    z-index: 100;
+    /* Stays on top */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    /* Black w/ opacity */
+}
+
+.modal-content {
+    background-color: white;
+    margin: 10% auto;
+    /* 10% from the top and centered */
+    padding: 30px;
+    border-radius: 12px;
+    width: 80%;
+    /* Could be 80% wide */
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    position: relative;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-title {
+    color: var(--color-primary);
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+#conversion-result,
+#nutrition-result {
+    padding: 15px 0;
+    font-size: 1.1rem;
+}
+
+
+/* * ----------------------------------------------------
+ * RESPONSIVENESS ADJUSTMENTS
+ * ----------------------------------------------------
+ */
+
+@media (max-width: 768px) {
+
+    /* Stack ingredients and instructions on mobile */
+    .recipe-sections {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    /* Full width buttons on mobile */
+    .detail-actions {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+
+    .modal-content {
+        margin: 20% 10px;
+        width: auto;
+    }
+}
+
+/* * ----------------------------------------------------
+ * RECIPE DETAIL PAGE (recipe.html)
+ * ----------------------------------------------------
+ */
+
+.recipe-detail-container {
+    padding-top: 40px;
+    padding-bottom: 80px;
+}
+
+.recipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.recipe-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0;
+    line-height: 1.1;
+}
+
+.favorite-btn {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 5px;
+    transition: transform 0.2s;
+}
+
+.favorite-btn:hover {
+    transform: scale(1.1);
+}
+
+.recipe-meta span {
+    display: inline-block;
+    background-color: var(--color-accent);
+    color: var(--color-text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-right: 10px;
+    font-weight: 500;
+}
+
+.recipe-image-placeholder {
+    height: 350px;
+    width: 100%;
+    background-color: #eee;
+    border-radius: 12px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    color: #ccc;
+}
+
+/* 2-column layout for ingredients/instructions on large screens */
+.recipe-sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 40px;
+}
+
+.recipe-sections h2 {
+    font-size: 1.8rem;
+    color: var(--color-primary);
+    margin-bottom: 15px;
+}
+
+.ingredients-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.ingredients-section li {
+    padding: 8px 0;
+    border-bottom: 1px dashed #ddd;
+    font-size: 1.1rem;
+}
+
+.instructions-section ol {
+    padding-left: 20px;
+}
+
+.instructions-section li {
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+/* Servings control and action buttons */
+.servings-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+
+#servings-input {
+    width: 60px;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.action-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    font-size: 1rem;
+}
+
+.primary-btn {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.secondary-btn {
+    background-color: var(--color-accent);
+    color: var(--color-text);
+    border: 1px solid var(--color-text);
+}
+
+
+/* * ----------------------------------------------------
+ * MODALS (Unit Converter, Nutrition)
+ * ----------------------------------------------------
+ */
+
+.modal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    z-index: 100;
+    /* Stays on top */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    /* Black w/ opacity */
+}
+
+.modal-content {
+    background-color: white;
+    margin: 10% auto;
+    /* 10% from the top and centered */
+    padding: 30px;
+    border-radius: 12px;
+    width: 80%;
+    /* Could be 80% wide */
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    position: relative;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-title {
+    color: var(--color-primary);
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+#conversion-result,
+#nutrition-result {
+    padding: 15px 0;
+    font-size: 1.1rem;
+}
+
+
+/* * ----------------------------------------------------
+ * RESPONSIVENESS ADJUSTMENTS
+ * ----------------------------------------------------
+ */
+
+@media (max-width: 768px) {
+
+    /* Stack ingredients and instructions on mobile */
+    .recipe-sections {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    /* Full width buttons on mobile */
+    .detail-actions {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+
+    .modal-content {
+        margin: 20% 10px;
+        width: auto;
+    }
+}
+
+/* --- ADICIONE ESTAS REGRAS NO SEU styles.css --- */
+
+/* Contêiner principal para centralizar e limitar a largura */
+.container {
+    max-width: 1200px;
+    /* Limite máximo para desktops */
+    margin: 0 auto;
+    /* Centraliza o contêiner */
+    padding: 0 1.5rem;
+    /* Padding horizontal para mobile */
+}
+
+/* Configuração da Grade de Receitas */
+#recipes-grid {
+    display: grid;
+    /* Padrão para mobile: 1 coluna */
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    /* Espaço entre os cards */
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* Media Query para Tablet (2 colunas) */
+@media (min-width: 768px) {
+    #recipes-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Media Query para Desktop (3 colunas) */
+@media (min-width: 1024px) {
+    #recipes-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* --- REGRAS DO CARD (Certifique-se de que o card em si está estilizado!) --- */
+/*
+Se o card estiver totalmente sem estilo (sem sombra, sem cantos arredondados), 
+você precisará adicionar regras para a div que contém o card. 
+Exemplo (se você estiver usando classes Tailwind diretamente no JS, 
+pode ignorar isso, mas se não, precisa do CSS completo):
+*/
+.recipe-list>div {
+    /* Exemplo de estilo para a div do card, se você NÃO estiver usando Tailwind */
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+/* --- ESTILOS PARA AS TAGS E DIFICULDADE NO CARD --- */
+
+.recipe-meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    /* Espaçamento entre as tags */
+    margin-top: 0.5rem;
+}
+
+.recipe-tag {
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    /* Pill shape */
+    font-size: 0.75rem;
+    /* Menor que o texto normal */
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+    /* Não quebra a linha */
+}
+
+/* Cores específicas para as tags */
+.tag-Vegetarian {
+    background-color: #d1fae5;
+    /* Verde bem claro */
+    color: #059669;
+    /* Verde escuro */
+    border: 1px solid #10b981;
+}
+
+.tag-Gluten-Free {
+    background-color: #fee2e2;
+    /* Vermelho claro */
+    color: #dc2626;
+    /* Vermelho escuro */
+    border: 1px solid #ef4444;
+}
+
+.tag-Easy {
+    background-color: #bfdbfe;
+    /* Azul claro */
+    color: #2563eb;
+    /* Azul escuro */
+}
+
+.tag-Medium {
+    background-color: #fef3c7;
+    /* Amarelo claro */
+    color: #d97706;
+    /* Amarelo escuro */
+}
+
+.tag-Hard {
+    background-color: #fecaca;
+    /* Vermelho claro */
+    color: #ef4444;
+    /* Vermelho escuro */
+}
+
+/* Estilo para o tempo de preparo (metadata) */
+.recipe-card-time {
+    font-size: 0.875rem;
+    color: #4b5563;
+    /* cinza */
+    margin-bottom: 0.5rem;
+}
+
+/* O fundo do placeholder da imagem */
+.recipe-card-image {
+    background-color: #cbd5e1;
+    /* Cor de fundo para o placeholder */
+    height: 150px;
+    /* Altura da área de imagem */
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    color: #475569;
+    /* Para a borda arredondada */
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    background-size: cover;
+    /* Garante que a imagem cubra o espaço */
+    background-position: center;
+}
+
+.recipe-card img {
+    width: 100%;
+    /* Define uma altura fixa para que todas as imagens sejam iguais */
+    height: 260px;
+    object-fit: cover;
+    /* Garante que a imagem preencha o espaço sem distorcer as proporções */
+    border-radius: 8px 8px 0 0;
 }
