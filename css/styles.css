@@ -58,9 +58,31 @@ h3 {
     background-color: white;
 }
 
+/* make header a positioning context so the absolute .menu-toggle can be pinned */
+.main-header {
+    position: relative;
+}
+
 .logo {
     margin: 0;
     font-size: 1.8rem;
+    color: var(--color-primary);
+}
+
+/* If the logo is wrapped in a link (example: recipe page), keep the brand color
+   and remove default underline so it doesn't lose its styling. */
+.logo a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.logo a:hover {
+    color: var(--color-primary);
+}
+
+/* Keep color for visited and focused states too */
+.logo a:visited,
+.logo a:focus {
     color: var(--color-primary);
 }
 
@@ -179,6 +201,43 @@ h3 {
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 30px;
     padding-bottom: 50px;
+}
+
+/* Favorites specific: force fixed card height so grid remains consistent */
+.recipe-list .recipe-card,
+#favorites-grid .recipe-card {
+    min-height: 360px;
+    /* fixed card height - adjust as needed */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Favorite card specific buttons: stack vertically and match styles */
+.fav-card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fav-card-actions .btn-go-to-recipe {
+    display: inline-block;
+    text-align: center;
+}
+
+.remove-fav-btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    background-color: #f87171;
+    /* red-ish */
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.remove-fav-btn:hover {
+    background-color: #ef4444;
 }
 
 .recipe-card {
@@ -302,6 +361,20 @@ h3 {
         padding: 15px 20px;
     }
 
+    /* Force a consistent header height to prevent menu shifting between pages */
+    .main-header {
+        height: 64px;
+        min-height: 64px;
+        padding: 0 20px;
+    }
+
+    /* Center content vertically when header has fixed height */
+    .main-header .logo,
+    .main-header .main-nav,
+    .main-header .menu-toggle {
+        align-self: center;
+    }
+
     .logo {
         font-size: 1.5rem;
     }
@@ -319,6 +392,42 @@ h3 {
         cursor: pointer;
         color: var(--color-text);
         padding: 5px;
+    }
+
+    /* Pin the toggle so it doesn't shift when the nav opens */
+    .menu-toggle {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 1101;
+    }
+
+    /* When mobile menu is opened, show links in a vertical block */
+    .main-nav.open {
+        position: absolute;
+        /* anchor right below the header so opening doesn't push content */
+        top: 100%;
+        right: 16px;
+        background: white;
+        border: 1px solid #eee;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        padding: 12px;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 1000;
+        /* fixed width so menu size remains consistent across pages */
+        width: 180px;
+        min-width: 180px;
+    }
+
+    .main-nav.open .nav-link {
+        display: block;
+        padding: 8px 12px;
+        border-radius: 6px;
+        color: var(--color-text);
     }
 
     /* 3. SEARCH/FILTERS ON MOBILE */
@@ -678,10 +787,9 @@ h3 {
     color: white;
 }
 
+/* remove overlay title style (title moved below hero image) */
 .hero-image-placeholder .recipe-hero-title {
-    margin: 0;
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
-    text-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    display: none;
 }
 
 /* Ensure hero container positions children absolutely for img fallback */
@@ -701,9 +809,17 @@ h3 {
     /* behind overlay */
 }
 
+.recipe-title {
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    margin-top: 18px;
+    margin-bottom: 10px;
+    color: var(--color-text);
+}
+
+/* Make hero title slightly larger and bolder for emphasis */
 .hero-image-placeholder .recipe-hero-title {
-    position: relative;
-    z-index: 2;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
 /* optional dark overlay for readability */
@@ -742,6 +858,19 @@ h3 {
     font-size: 1.1rem;
 }
 
+/* Slightly nicer ingredient list bullets and spacing */
+.ingredients-section ul.styled-list {
+    padding-left: 0;
+}
+
+.ingredients-section li::before {
+    content: '•';
+    color: var(--color-primary);
+    display: inline-block;
+    width: 20px;
+    margin-left: -20px;
+}
+
 .instructions-section ol {
     padding-left: 20px;
 }
@@ -770,6 +899,11 @@ h3 {
     text-align: center;
 }
 
+/* Improve input appearance */
+#servings-input {
+    background: white;
+}
+
 .detail-actions {
     display: flex;
     gap: 20px;
@@ -784,6 +918,19 @@ h3 {
     cursor: pointer;
     transition: background-color 0.3s;
     font-size: 1rem;
+}
+
+/* Make favorite button visually smaller and icon-like on detail view */
+.favorite-btn {
+    background: transparent;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.favorite-btn[aria-pressed="true"] {
+    background: #ffe9e0;
+    color: var(--color-primary);
 }
 
 .primary-btn {

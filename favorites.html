@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorites | Recipe Site</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <header class="main-header">
+        <h1 class="logo"><a href="index.html">Recipe Site</a></h1>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="favorites.html" class="nav-link">Favorites</a>
+        </nav>
+        <button class="menu-toggle" aria-label="Menu">☰</button>
+    </header>
+
+    <main class="container">
+        <section class="welcome-section">
+            <h2 class="welcome-title">Your Favorites</h2>
+            <p class="welcome-text">Recipes you marked as favorites are listed below. You can remove them from favorites
+                here or click to open the recipe page.</p>
+        </section>
+
+        <section class="recipe-list" id="favorites-grid">
+            <!-- Favorite cards will be inserted here by js/favorites.js -->
+        </section>
+
+    </main>
+
+    <script type="module" src="js/nav.js"></script>
+    <script type="module" src="js/favorites.js"></script>
+</body>
+
+</html>

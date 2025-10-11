@@ -138,11 +138,8 @@ function updateIngredientsDisplay(newServings) {
         return originalIng;
     });
 
-    // Render updated ingredient list
-    const ingredientsHtml = updatedIngredients.map(ing =>
-        `<li class="border-b border-gray-200 py-1">${ing}</li>`
-    ).join('');
-
+    // Render updated ingredient list (use simple markup; CSS will style it)
+    const ingredientsHtml = updatedIngredients.map(ing => `<li>${ing}</li>`).join('');
     if (ingredientsListEl) ingredientsListEl.innerHTML = ingredientsHtml;
 
     // Update servings display
@@ -355,11 +352,9 @@ async function handleConvertClick() {
 function updateFavoriteButton(isFav) {
     const btn = document.getElementById('favorite-btn');
     if (btn) {
+        // Update accessible state and simple label; styling handled via CSS
         btn.textContent = isFav ? '❤️ Remove from Favorites' : '🤍 Add to Favorites';
-        btn.classList.toggle('bg-red-500', isFav);
-        btn.classList.toggle('hover:bg-red-600', isFav);
-        btn.classList.toggle('bg-gray-300', !isFav);
-        btn.classList.toggle('hover:bg-gray-400', !isFav);
+        btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
     }
 }
 
@@ -384,6 +379,7 @@ function attachButtonListeners(recipe) {
     const nutrBtn = document.getElementById('nutrition-btn');
     const convBtn = document.getElementById('convert-btn');
 
+
     // Connect action buttons: Nutrition & Conversion
     if (nutrBtn) nutrBtn.addEventListener('click', handleNutritionClick);
     if (convBtn) convBtn.addEventListener('click', handleConvertClick);
@@ -393,6 +389,8 @@ function attachButtonListeners(recipe) {
         favBtn.addEventListener('click', handleFavoriteClick);
         updateFavoriteButton(isFavorite(recipe.id, currentUserId));
     }
+
+    // Note: servings input removed from UI — ingredient quantities remain as in recipe data.
 }
 
 /**
@@ -405,7 +403,7 @@ function renderRecipeDetails(recipe) {
     }
 
     currentRecipe = recipe;
-    originalServings = recipe.servings;
+    originalServings = recipe.servings || 1;
     currentServings = originalServings;
 
     // --- IMAGE RENDER ---
@@ -445,7 +443,9 @@ function renderRecipeDetails(recipe) {
     // 1. Attach Listeners
     attachButtonListeners(recipe);
 
-    // 2. (Optional) Enable Servings adjustment input here if added to recipe.html
+    // 2. Ensure servings input shows the correct initial value if present
+    const servingsInput = document.getElementById('servings-input');
+    if (servingsInput) servingsInput.value = currentServings;
 }
 
 /**
