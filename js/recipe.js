@@ -61,9 +61,6 @@ function showModal(title, content) {
         return; // we've already shown fallback content
     }
 
-    // Debug log
-    console.log('showModal: title=', title);
-
     // Ensure modal is in the DOM (from recipe.html)
     const titleEl = document.getElementById('modal-title');
     const contentEl = document.getElementById('modal-content');
@@ -80,11 +77,9 @@ function showModal(title, content) {
 
     titleEl.textContent = title;
     contentEl.innerHTML = content;
-    // Ensure modal is visible (some CSS may use !important)
     modal.classList.remove('hidden');
     try { modal.style.display = 'flex'; } catch (e) { /* ignore */ }
     modal.setAttribute('aria-hidden', 'false');
-    console.log('showModal: modal classList=', modal.classList.toString());
 
     const closeBtn = document.querySelector('.modal-close');
     if (closeBtn) closeBtn.onclick = () => { modal.classList.add('hidden'); };
@@ -104,14 +99,12 @@ function updateIngredientsDisplay(newServings) {
     const scaleFactor = newServings / originalServings;
     const ingredientsListEl = document.getElementById('ingredients-list');
 
-    // Regex to extract quantity and unit
     const ingredientRegex = /^(\d+\s\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*([^\s,]+)\s*(.*)$/;
 
     const updatedIngredients = currentRecipe.ingredients.map(originalIng => {
         const match = originalIng.match(ingredientRegex);
 
         if (match) {
-            // Simple fraction parser
             function parseQuantity(q) {
                 q = q.trim();
                 if (/^\d+\s\d+\/\d+$/.test(q)) {
@@ -129,20 +122,15 @@ function updateIngredientsDisplay(newServings) {
             const originalValue = parseQuantity(match[1]);
             const unit = match[2];
             const name = match[3];
-
             const newValue = originalValue * scaleFactor;
-
-            // Round to 2 decimals and remove trailing zeros
             return `${newValue.toFixed(2).replace(/\.00$/, '')} ${unit} ${name}`;
         }
         return originalIng;
     });
 
-    // Render updated ingredient list (use simple markup; CSS will style it)
     const ingredientsHtml = updatedIngredients.map(ing => `<li>${ing}</li>`).join('');
     if (ingredientsListEl) ingredientsListEl.innerHTML = ingredientsHtml;
 
-    // Update servings display
     const servingsEl = document.getElementById('servings');
     if (servingsEl) servingsEl.textContent = `${newServings} (Adjusted)`;
     currentServings = newServings;
@@ -161,22 +149,14 @@ async function handleNutritionClick() {
     const ingredientsList = currentRecipe.ingredients.map(ing => ing.trim());
     const result = await getNutritionAnalysis(currentRecipe.title, ingredientsList);
 
-    // Debug: log the full result we received from the API wrapper
-    console.log('Nutrition API result:', result);
-
     if (result.success) {
         let content;
         try {
             content = formatNutritionData(result.data, result.data);
         } catch (err) {
             console.error('Error formatting nutrition data:', err);
-            content = `<p class="text-red-600">Falha ao formatar dados nutricionais. Mostrando JSON bruto abaixo.</p><pre style="white-space:pre-wrap; max-height:400px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(result.data, null, 2)}</pre>`;
+            content = `<p class="text-red-600">Failed to format nutrition data. Showing raw JSON below.</p><pre style="white-space:pre-wrap; max-height:400px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(result.data, null, 2)}</pre>`;
         }
-
-        if (!content || typeof content !== 'string' || content.trim() === '') {
-            content = `<p class="text-red-600">Não houve conteúdo formatado. Veja o JSON bruto:</p><pre style="white-space:pre-wrap; max-height:400px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(result.data, null, 2)}</pre>`;
-        }
-
         showModal('Nutrition Analysis Result', content);
     } else {
         showModal('Nutrition Analysis Unavailable', `<p class="text-red-600 font-semibold">${result.message}</p>`);
@@ -185,29 +165,19 @@ async function handleNutritionClick() {
 
 
 /**
- * Formata os dados retornados pela API de nutrição (Edamam) em HTML legível.
- * Mostra calorias totais, nutrientes principais e valores por porção (se possível).
+ * Formats the data returned by the nutrition API (Edamam) into readable HTML.
  */
 function formatNutritionData(data, rawData) {
     if (!data) {
-        return '<p class="text-red-600 font-semibold">Dados nutricionais não encontrados pela API para esta lista de ingredientes.</p>';
+        return '<p class="text-red-600 font-semibold">Nutrition data not found by the API for this list of ingredients.</p>';
     }
 
     const totalCalories = data.calories ? `${Math.round(data.calories)} kcal` : 'N/A';
     const totalWeight = data.totalWeight ? `${Math.round(data.totalWeight)} g` : 'N/A';
     const nutrients = data.totalNutrients || {};
-    const totalDaily = data.totalDaily || {};
-    const dietLabels = Array.isArray(data.dietLabels) ? data.dietLabels : [];
-    const healthLabels = Array.isArray(data.healthLabels) ? data.healthLabels : [];
-    const cautions = Array.isArray(data.cautions) ? data.cautions : [];
-
-    // Tenta inferir porções (yield da Edamam ou do objeto recipe)
     const servings = (currentRecipe && currentRecipe.servings) || data.yield || 1;
-
-    // Ordem preferida para destacar nutrientes importantes
     const preferredOrder = ['ENERC_KCAL', 'PROCNT', 'FAT', 'CHOCDF', 'FIBTG', 'SUGAR', 'NA', 'CA', 'FE', 'K', 'VITC'];
 
-    // Converte objeto em array e ordena por relevância
     const nutrientEntries = Object.keys(nutrients).map(key => ({ key, ...nutrients[key] }));
     nutrientEntries.sort((a, b) => {
         const ia = preferredOrder.indexOf(a.key);
@@ -228,132 +198,90 @@ function formatNutritionData(data, rawData) {
                 </tr>`;
     }).join('');
 
-    // Per-ingredient breakdown (pesos e nutrientes principais)
     const ingredientsHtml = (data.ingredients || []).map((ing, i) => {
-        const parsedList = Array.isArray(ing.parsed) ? ing.parsed : [];
-        const parsedHtml = parsedList.map(p => {
-            const qty = p.quantity !== undefined ? p.quantity : '';
-            const measure = p.measure || '';
-            const food = p.food || '';
+        const parsedHtml = (ing.parsed || []).map(p => {
             const weight = p.weight ? `${Math.round(p.weight)} g` : '—';
-
-            // pick a few nutrients from parsed nutrients if present
             const pn = p.nutrients || {};
             const e = pn.ENERC_KCAL ? `${Math.round(pn.ENERC_KCAL.quantity)} kcal` : '—';
-            const pr = pn.PROCNT ? `${Math.round(pn.PROCNT.quantity)} g` : '—';
-            const f = pn.FAT ? `${Math.round(pn.FAT.quantity)} g` : '—';
-            const c = pn.CHOCDF ? `${Math.round(pn.CHOCDF.quantity)} g` : '—';
-
-            return `<div class="parsed-entry" style="margin-bottom:6px;padding:6px;background:#fafafa;border-radius:6px;">` +
-                `<div><strong>${qty} ${measure}</strong> — <em>${food}</em></div>` +
-                `<div style="font-size:0.9rem;color:#555;">Peso: ${weight} • Energia: ${e} • Proteína: ${pr} • Carboidratos: ${c} • Gordura: ${f}</div>` +
-                `</div>`;
+            return `<div class="parsed-entry" style="margin-bottom:6px;padding:6px;background:#fafafa;border-radius:6px;">
+                        <div><strong>${p.quantity || ''} ${p.measure || ''}</strong> — <em>${p.food || ''}</em></div>
+                        <div style="font-size:0.9rem;color:#555;">Weight: ${weight} • Energy: ${e}</div>
+                    </div>`;
         }).join('');
-
         return `<li style="margin-bottom:12px;">
-                    <div style="font-weight:700;">${ing.text || 'Ingrediente ' + (i + 1)}</div>
-                    <div style="margin-top:6px;">${parsedHtml || '<span style="color:#666;">Sem parsed data</span>'}</div>
+                    <div style="font-weight:700;">${ing.text || 'Ingredient ' + (i + 1)}</div>
+                    <div style="margin-top:6px;">${parsedHtml || '<span style="color:#666;">No parsed data</span>'}</div>
                 </li>`;
     }).join('');
 
-    // Total Daily entries
-    const totalDailyEntries = Object.keys(totalDaily).map(k => ({ key: k, ...totalDaily[k] }));
-    const totalDailyHtml = totalDailyEntries.map(d => `<li style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eee;"><span>${d.label}</span><strong>${Math.round(d.quantity)} ${d.unit}</strong></li>`).join('');
-
     return `
         <div class="nutrition-modal">
-            <h3 class="text-lg font-bold mb-3 text-center">Resumo Nutricional</h3>
+            <h3 class="text-lg font-bold mb-3 text-center">Nutrition Summary</h3>
             <p class="text-2xl font-extrabold text-indigo-600 text-center mb-2">${totalCalories}</p>
-            <p class="text-sm text-center text-gray-600 mb-2">Peso total: ${totalWeight} • Porções: ${servings}</p>
-
-            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;margin-bottom:8px;justify-content:center;">
-                ${dietLabels.length ? `<span style="background:#eef6ff;padding:6px 10px;border-radius:6px;font-weight:600;">Diet: ${dietLabels.join(', ')}</span>` : ''}
-                ${healthLabels.length ? `<span style="background:#f0fff4;padding:6px 10px;border-radius:6px;font-weight:600;">Health: ${healthLabels.join(', ')}</span>` : ''}
-                ${cautions.length ? `<span style="background:#fff6f6;padding:6px 10px;border-radius:6px;font-weight:600;color:#a00;">Cautions: ${cautions.join(', ')}</span>` : ''}
-            </div>
-
+            <p class="text-sm text-center text-gray-600 mb-2">Total weight: ${totalWeight} • Servings: ${servings}</p>
             <div class="nutrition-table-wrapper" style="margin-top:12px;">
                 <table class="nutrition-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                         <tr>
-                            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #eee;">Nutriente</th>
+                            <th style="text-align:left; padding:6px 8px; border-bottom:1px solid #eee;">Nutrient</th>
                             <th style="text-align:right; padding:6px 8px; border-bottom:1px solid #eee;">Total</th>
-                            <th style="text-align:right; padding:6px 8px; border-bottom:1px solid #eee;">Por porção</th>
+                            <th style="text-align:right; padding:6px 8px; border-bottom:1px solid #eee;">Per serving</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        ${rowsHtml}
-                    </tbody>
+                    <tbody>${rowsHtml}</tbody>
                 </table>
             </div>
-            <h4 style="margin-top:18px; margin-bottom:8px; font-weight:700;">Detalhe por ingrediente</h4>
-            <ul style="list-style:none; padding:0; margin:0; max-height:260px; overflow:auto;">
-                ${ingredientsHtml}
-            </ul>
-
-            ${totalDailyEntries.length ? `<h4 style="margin-top:14px; margin-bottom:8px; font-weight:700;">Total Daily (por receita)</h4><ul style="list-style:none;padding:0;margin:0 0 8px 0;max-height:140px;overflow:auto;">${totalDailyHtml}</ul>` : ''}
-            ${rawData ? `<details style="margin-top:12px;"><summary style="cursor:pointer; font-weight:600;">Ver JSON bruto da API</summary><pre style="white-space:pre-wrap; max-height:320px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(rawData, null, 2)}</pre></details>` : ''}
+            <h4 style="margin-top:18px; margin-bottom:8px; font-weight:700;">Per-Ingredient Breakdown</h4>
+            <ul style="list-style:none; padding:0; margin:0; max-height:260px; overflow:auto;">${ingredientsHtml}</ul>
+            ${rawData ? `<details style="margin-top:12px;"><summary style="cursor:pointer; font-weight:600;">View raw API JSON</summary><pre style="white-space:pre-wrap; max-height:320px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(rawData, null, 2)}</pre></details>` : ''}
         </div>
     `;
 }
 
-
-
-/* "Convert Units" button logic. */
+/**
+ * "Convert Units" button logic.
+ * Tries to convert ALL ingredients in the recipe to 'grams'.
+ */
 async function handleConvertClick() {
     if (!currentRecipe || !currentRecipe.ingredients) return;
 
-    // 1. Mostrar o estado de carregamento inicial
     showModal('Unit Conversion', '<p class="text-center py-4 text-gray-600">Converting all ingredients to grams... ⏳</p>');
 
-    // 2. Preparar as chamadas à API para cada ingrediente
-    // Usaremos Promise.all para executar todas as conversões em paralelo
     const conversionPromises = currentRecipe.ingredients
         .map(ingredientString => {
-            // Regex melhorado para lidar com números, frações (1/2), e números mistos (1 1/2)
             const parts = ingredientString.match(/^(\d+\s+\d\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*([a-zA-Z]+(?:\(s\))?)\s*(.*)$/);
 
             if (!parts) {
-                // Se o ingrediente não tiver um formato numérico claro (ex: "1 pinch of salt" ou um comentário)
                 return {
                     original: ingredientString,
                     error: true,
-                    message: 'Formato não reconhecido'
+                    message: 'Unrecognized format'
                 };
             }
 
-            // A API da Spoonacular lida bem com a conversão de "1 and 1/2" para 1.5, então enviamos a string
-            const value = parts[1].trim(); // ex: "1", "1/2", "1 1/2"
+            const value = parts[1].trim();
             const fromUnit = parts[2].trim();
-            const ingredientName = parts[3].replace(/^\s*of\s*/, '').trim() || fromUnit; // Remove "of" no início
+            const ingredientName = parts[3].replace(/^\s*of\s*/, '').trim() || fromUnit;
             const toUnit = 'grams';
 
-            // Retorna a PROMESSA da chamada da API
             return convertMeasurement(value, fromUnit, toUnit, ingredientName)
                 .then(result => ({
                     original: ingredientString,
-                    ...result // Adiciona { success, data, message }
+                    ...result
                 }));
         })
-        .map(p => Promise.resolve(p)); // Garante que até os erros sejam tratados como promessas resolvidas
+        .map(p => Promise.resolve(p));
 
-    // 3. Executar todas as promessas e aguardar os resultados
     const results = await Promise.all(conversionPromises);
 
-    // 4. Formatar o HTML com a lista de resultados
     const resultsHtml = results.map(result => {
-        // Caso A: O ingrediente não pôde ser parseado (ex: "a pinch of salt")
         if (result.error) {
             return `<li>${result.original} <span class="conversion-error">- ${result.message}</span></li>`;
         }
-
-        // Caso B: A API retornou um erro para este ingrediente
         if (!result.success) {
-            return `<li>${result.original} <span class="conversion-error">- Falha na conversão</span></li>`;
+            return `<li>${result.original} <span class="conversion-error">- Conversion failed</span></li>`;
         }
-
-        // Caso C: Sucesso! Mostra o resultado da conversão
-        const { targetAmount, targetUnit, answer } = result.data;
+        const { targetAmount, targetUnit } = result.data;
         return `
             <li class="conversion-item">
                 <span class="original-ingredient">${result.original}</span>
@@ -362,7 +290,6 @@ async function handleConvertClick() {
             </li>`;
     }).join('');
 
-    // Adiciona um pouco de CSS para a lista ficar bonita
     const finalContent = `
         <style>
             .conversion-list { list-style: none; padding: 0; }
@@ -372,9 +299,7 @@ async function handleConvertClick() {
             .converted-ingredient { font-weight: bold; color: #28a745; }
             .conversion-error { color: #dc3545; font-style: italic; }
         </style>
-        <ul class="conversion-list">
-            ${resultsHtml}
-        </ul>
+        <ul class="conversion-list">${resultsHtml}</ul>
         <details style="margin-top:20px;">
             <summary style="cursor:pointer; font-weight:600;">View raw API results</summary>
             <pre style="white-space:pre-wrap; max-height:200px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(results, null, 2)}</pre>
@@ -392,7 +317,6 @@ async function handleConvertClick() {
 function updateFavoriteButton(isFav) {
     const btn = document.getElementById('favorite-btn');
     if (btn) {
-        // Update accessible state and simple label; styling handled via CSS
         btn.textContent = isFav ? '❤️ Remove from Favorites' : '🤍 Add to Favorites';
         btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
     }
@@ -410,7 +334,6 @@ function handleFavoriteClick() {
 
 /**
  * Attaches event listeners AFTER the HTML has been rendered.
- * Key fix: Runs only after DOM is ready.
  */
 function attachButtonListeners(recipe) {
     if (!recipe) return;
@@ -419,18 +342,13 @@ function attachButtonListeners(recipe) {
     const nutrBtn = document.getElementById('nutrition-btn');
     const convBtn = document.getElementById('convert-btn');
 
-
-    // Connect action buttons: Nutrition & Conversion
     if (nutrBtn) nutrBtn.addEventListener('click', handleNutritionClick);
     if (convBtn) convBtn.addEventListener('click', handleConvertClick);
 
-    // Connect Favorites button
     if (favBtn) {
         favBtn.addEventListener('click', handleFavoriteClick);
         updateFavoriteButton(isFavorite(recipe.id, currentUserId));
     }
-
-    // Note: servings input removed from UI — ingredient quantities remain as in recipe data.
 }
 
 /**
@@ -446,14 +364,9 @@ function renderRecipeDetails(recipe) {
     originalServings = recipe.servings || 1;
     currentServings = originalServings;
 
-    // --- IMAGE RENDER ---
     const heroImage = document.getElementById('recipe-hero-image');
     if (heroImage) {
-        // Use background-image (since it's a DIV)
-        // Primary approach: set background-image for the hero container
         heroImage.style.backgroundImage = `url('${recipe.image}')`;
-
-        // Fallback: inject an <img> element so browsers that block background images can still show it
         let img = heroImage.querySelector('.recipe-hero-img');
         if (!img) {
             img = document.createElement('img');
@@ -465,27 +378,20 @@ function renderRecipeDetails(recipe) {
         img.onerror = () => { img.src = 'https://placehold.co/1200x420/EAEAEA/555?text=No+Image'; };
     }
 
-    // Render meta information (time, servings, difficulty)
     document.getElementById('recipe-title').textContent = recipe.title;
     document.getElementById('recipe-description').textContent = recipe.description;
     document.getElementById('prep-time').textContent = `${recipe.prepTimeMinutes} min`;
     document.getElementById('servings').textContent = recipe.servings;
     document.getElementById('difficulty').innerHTML = renderTags(recipe);
 
-    // Render ingredients and steps
-    updateIngredientsDisplay(currentServings); // Initialize ingredient list
+    updateIngredientsDisplay(currentServings);
 
     const stepsHtml = recipe.steps.map((step, index) =>
         `<li class="py-2"><span class="font-bold text-indigo-600">${index + 1}.</span> ${step}</li>`
     ).join('');
     document.getElementById('steps-list').innerHTML = stepsHtml;
 
-    // 1. Attach Listeners
     attachButtonListeners(recipe);
-
-    // 2. Ensure servings input shows the correct initial value if present
-    const servingsInput = document.getElementById('servings-input');
-    if (servingsInput) servingsInput.value = currentServings;
 }
 
 /**
