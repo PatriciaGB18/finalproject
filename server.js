@@ -10,7 +10,7 @@ const EDAMAM_APP_ID = process.env.EDAMAM_APP_ID || 'ff87c17b';
 const EDAMAM_APP_KEY = process.env.EDAMAM_APP_KEY || 'ab6f277f716e6583839faed696023476';
 
 // Para a API Spoonacular (Conversão de Unidades)
-const SPOONACULAR_API_KEY = process.env.SPOONACULAR_API_KEY || '41042945b3da45fdb87fe1c885c27365';
+const SPOONACULAR_API_KEY = process.env.SPOONACULAR_API_KEY || 'b6289c720b964fb080b828952815c9cb';
 // -----------------------------------------------------------
 
 const app = express();
