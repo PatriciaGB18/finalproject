@@ -297,51 +297,91 @@ function formatNutritionData(data, rawData) {
     `;
 }
 
-/**
- * "Convert Units" button logic.
- */
+
+
+/* "Convert Units" button logic. */
 async function handleConvertClick() {
-    if (!currentRecipe) return;
+    if (!currentRecipe || !currentRecipe.ingredients) return;
 
-    // Demo: convert the first ingredient
-    const firstIngredient = currentRecipe.ingredients[0];
+    // 1. Mostrar o estado de carregamento inicial
+    showModal('Unit Conversion', '<p class="text-center py-4 text-gray-600">Converting all ingredients to grams... ⏳</p>');
 
-    // Regex to extract value and unit
-    const parts = firstIngredient.match(/^(\d+(?:\.\d+)?)\s*([^\s,]+)\s*(.*)$/);
+    // 2. Preparar as chamadas à API para cada ingrediente
+    // Usaremos Promise.all para executar todas as conversões em paralelo
+    const conversionPromises = currentRecipe.ingredients
+        .map(ingredientString => {
+            // Regex melhorado para lidar com números, frações (1/2), e números mistos (1 1/2)
+            const parts = ingredientString.match(/^(\d+\s+\d\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*([a-zA-Z]+(?:\(s\))?)\s*(.*)$/);
 
-    if (!parts) {
-        showModal('Unit Conversion', `<p class="text-red-600">Could not convert the ingredient "${firstIngredient}". Invalid format.</p>`);
-        return;
-    }
+            if (!parts) {
+                // Se o ingrediente não tiver um formato numérico claro (ex: "1 pinch of salt" ou um comentário)
+                return {
+                    original: ingredientString,
+                    error: true,
+                    message: 'Formato não reconhecido'
+                };
+            }
 
-    const value = parseFloat(parts[1]);
-    const fromUnit = parts[2];
-    const ingredientName = parts[3] || "ingredient";
-    const toUnit = 'grams';
+            // A API da Spoonacular lida bem com a conversão de "1 and 1/2" para 1.5, então enviamos a string
+            const value = parts[1].trim(); // ex: "1", "1/2", "1 1/2"
+            const fromUnit = parts[2].trim();
+            const ingredientName = parts[3].replace(/^\s*of\s*/, '').trim() || fromUnit; // Remove "of" no início
+            const toUnit = 'grams';
 
-    showModal('Unit Conversion', `<p class="text-center py-4 text-gray-600">Converting ${fromUnit} of ${ingredientName} to ${toUnit}... ⏳</p>`);
+            // Retorna a PROMESSA da chamada da API
+            return convertMeasurement(value, fromUnit, toUnit, ingredientName)
+                .then(result => ({
+                    original: ingredientString,
+                    ...result // Adiciona { success, data, message }
+                }));
+        })
+        .map(p => Promise.resolve(p)); // Garante que até os erros sejam tratados como promessas resolvidas
 
-    const result = await convertMeasurement(value, fromUnit, toUnit, ingredientName);
+    // 3. Executar todas as promessas e aguardar os resultados
+    const results = await Promise.all(conversionPromises);
 
-    let content;
-    if (result.success) {
-        const converted = typeof result.data.value === 'number' ? result.data.value.toFixed(2) : result.data.value;
-        content = `<p class="text-center text-xl font-bold text-indigo-600">${value} ${fromUnit} of ${ingredientName}</p>
-                   <p class="text-center text-lg font-medium py-3">equals</p>
-                   <p class="text-center text-2xl font-bold text-green-600">${converted} ${toUnit}.</p>`;
-
-        // Attach raw JSON toggle if available
-        if (result.data.raw) {
-            content += `<details style="margin-top:12px;"><summary style="cursor:pointer; font-weight:600;">View raw conversion JSON</summary><pre style="white-space:pre-wrap; max-height:300px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(result.data.raw, null, 2)}</pre></details>`;
+    // 4. Formatar o HTML com a lista de resultados
+    const resultsHtml = results.map(result => {
+        // Caso A: O ingrediente não pôde ser parseado (ex: "a pinch of salt")
+        if (result.error) {
+            return `<li>${result.original} <span class="conversion-error">- ${result.message}</span></li>`;
         }
-    } else {
-        content = `<p class="text-red-600 font-semibold">Conversion API failed. ${result.message}</p>`;
-        if (result.raw) {
-            content += `<details style="margin-top:12px;"><summary style="cursor:pointer; font-weight:600;">View raw conversion JSON</summary><pre style="white-space:pre-wrap; max-height:300px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(result.raw, null, 2)}</pre></details>`;
-        }
-    }
 
-    showModal('Conversion Result', content);
+        // Caso B: A API retornou um erro para este ingrediente
+        if (!result.success) {
+            return `<li>${result.original} <span class="conversion-error">- Falha na conversão</span></li>`;
+        }
+
+        // Caso C: Sucesso! Mostra o resultado da conversão
+        const { targetAmount, targetUnit, answer } = result.data;
+        return `
+            <li class="conversion-item">
+                <span class="original-ingredient">${result.original}</span>
+                <span class="equals-arrow">→</span>
+                <span class="converted-ingredient">${targetAmount.toFixed(1)} ${targetUnit}</span>
+            </li>`;
+    }).join('');
+
+    // Adiciona um pouco de CSS para a lista ficar bonita
+    const finalContent = `
+        <style>
+            .conversion-list { list-style: none; padding: 0; }
+            .conversion-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+            .original-ingredient { flex-basis: 50%; }
+            .equals-arrow { color: #888; }
+            .converted-ingredient { font-weight: bold; color: #28a745; }
+            .conversion-error { color: #dc3545; font-style: italic; }
+        </style>
+        <ul class="conversion-list">
+            ${resultsHtml}
+        </ul>
+        <details style="margin-top:20px;">
+            <summary style="cursor:pointer; font-weight:600;">View raw API results</summary>
+            <pre style="white-space:pre-wrap; max-height:200px; overflow:auto; background:#f6f6f6; padding:8px; border-radius:6px;">${JSON.stringify(results, null, 2)}</pre>
+        </details>
+    `;
+
+    showModal('Conversion Results (to grams)', finalContent);
 }
 
 // --- FAVORITES LOGIC & LISTENERS ---

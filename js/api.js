@@ -1,67 +1,44 @@
 // js/api.js
-// IMPORTAÇÃO DE FUNÇÕES DE CONVERSÃO LOCAL
-// Usamos uma tabela de densidade para conversões de volume -> massa (ex: xícara de farinha para gramas).
-const DENSITIES = {
-    flour: 120,    // Farinha (g por xícara)
-    sugar: 200,    // Açúcar (g por xícara)
-    water: 240,    // Água (g por xícara, 1ml = 1g)
-    milk: 240,     // Leite (g por xícara)
-    butter: 227,   // Manteiga (g por xícara)
-    rice: 180,     // Arroz (g por xícara)
-    oil: 220,      // Óleo (g por xícara)
-    // Adicionar mais ingredientes conforme necessário
-};
-
 const PROXY_URL = 'http://localhost:3000'; // Endereço do seu servidor proxy Node.js
 
 /**
- * Funções Auxiliares de Conversão
- * Tentamos resolver o problema da API de conversão usando um proxy.
+ * Converte uma medida chamando o proxy Node.js (/api/convert).
+ * Nota: removido fallback local — a função retorna estritamente o que o proxy/externo retornar.
+ * Retorna um objeto com a forma:
+ *  - { success: true, data: { value, raw, source? } }
+ *  - { success: false, message, raw? }
  */
+// DENTRO DO SEU ARQUIVO api.js
 
-// Função de conversão de unidade de medida. Chama o proxy Node.js.
-export async function convertMeasurement(value, fromUnit, toUnit, ingredientName = 'unknown') {
-    const fromUnitLower = fromUnit.toLowerCase();
-    const toUnitLower = toUnit.toLowerCase();
+export async function convertMeasurement(value, fromUnit, toUnit, ingredientName) {
+    // Constrói a URL para o nosso servidor proxy
+    const params = new URLSearchParams({
+        value: value,
+        from: fromUnit,
+        to: toUnit,
+        ingredient: ingredientName
+    });
 
-    // 1. Tenta a conversão Volume <-> Massa (usando densidade local se a API falhar)
-    if (
-        (fromUnitLower === 'cup' && toUnitLower === 'g') ||
-        (fromUnitLower === 'cup' && toUnitLower === 'grams')
-    ) {
-        // Tenta encontrar a densidade pelo nome do ingrediente
-        const key = Object.keys(DENSITIES).find(k => ingredientName.toLowerCase().includes(k));
-        const density = key ? DENSITIES[key] : DENSITIES.water; // Usa água como default seguro
+    const url = `/api/convert?${params.toString()}`;
 
-        // Retorna a conversão baseada na densidade (para simular a API)
-        return {
-            success: true,
-            data: {
-                value: value * (density / 240) // 240ml por cup, density é g/cup
-            }
-        };
-    }
-
-    // 2. Se não for conversão Volume <-> Massa, tenta o proxy da RapidAPI
     try {
-        // Note: server.js espera os parâmetros 'from', 'to' e 'value'
-        const response = await fetch(
-            `${PROXY_URL}/api/convert?from=${encodeURIComponent(fromUnit)}&to=${encodeURIComponent(toUnit)}&value=${encodeURIComponent(value)}`
-        );
-
+        const response = await fetch(url);
         const data = await response.json();
 
-        if (response.ok) {
-            // Retorna valor convertido e também o JSON bruto para depuração/UI
-            const valueResult = data.result !== undefined ? data.result : (data.value || null);
-            return { success: true, data: { value: valueResult, raw: data } };
-        } else {
-            console.warn(`Conversão via API falhou (Proxy rodando): ${data.error || 'Resposta inválida.'}`);
-            return { success: false, message: 'Falha na API de Conversão. Usando fallback de volume.', raw: data };
+        if (!response.ok) {
+            // Se o servidor retornar um erro (4xx, 5xx), rejeitamos
+            const message = data.message || 'O servidor retornou um erro.';
+            return { success: false, message: message, raw: data };
         }
+
+        // SUCESSO! Retorna o objeto no formato esperado,
+        // incluindo os dados brutos para depuração.
+        return { success: true, data: data };
+
     } catch (error) {
-        console.error("Erro de rede ao conectar com o Proxy de Conversão:", error);
-        return { success: false, message: 'Erro de conexão com o servidor proxy.' };
+        // Erro de rede (falha de conexão)
+        console.error('Falha de conexão na API de conversão:', error);
+        return { success: false, message: 'Não foi possível conectar ao servidor.' };
     }
 }
 
