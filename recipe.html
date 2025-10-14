@@ -27,13 +27,13 @@
     </header>
 
     <main class="container recipe-detail-container">
-        <!-- Estrutura Principal da Receita -->
+
         <section class="recipe-hero">
-            <!-- ID para a Imagem de Fundo (Preenchido pelo JS) -->
+
             <div id="recipe-hero-image" class="hero-image-placeholder"></div>
         </section>
 
-        <!-- Header / Meta area (title, description, tags and actions) -->
+
         <section class="recipe-meta-data">
             <h1 id="recipe-title" class="recipe-title"></h1>
             <p id="recipe-description" class="description-text"></p>
@@ -48,7 +48,7 @@
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Tags/Difficulty:</span>
-                    <!-- O JS renderiza as tags coloridas aqui -->
+
                     <div id="difficulty" class="meta-value"></div>
                 </div>
             </div>
@@ -74,46 +74,46 @@
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Tags/Difficulty:</span>
-                    <!-- O JS renderiza as tags coloridas aqui -->
+
                     <div id="difficulty" class="meta-value"></div>
                 </div>
             </div>
         </section>
 
         <div class="recipe-sections">
-            <!-- INGREDIENTES -->
+
             <section class="ingredients-section">
                 <h2 class="section-title">Ingredients</h2>
                 <ul id="ingredients-list" class="styled-list">
-                    <!-- Lista de ingredientes será injetada aqui -->
+
                 </ul>
             </section>
 
-            <!-- INSTRUÇÕES -->
+
             <section class="instructions-section">
                 <h2 class="section-title">Instructions</h2>
                 <ol id="steps-list" class="styled-list instruction-steps">
-                    <!-- Lista de passos será injetada aqui -->
+
                 </ol>
             </section>
         </div>
 
     </main>
 
-    <!-- Modal para todas as chamadas de API (Nutrição/Conversão) -->
+
     <div id="api-modal" class="modal hidden">
         <div class="modal-content">
             <button class="modal-close">&times;</button>
             <h2 id="modal-title" class="modal-title"></h2>
             <div id="modal-content">
-                <!-- Conteúdo (nutrição ou conversão) é injetado aqui -->
+
             </div>
         </div>
     </div>
     <footer class="main-footer">
         <p>&copy; 2025 Family Taste. Patricia Barros</p>
     </footer>
-    <!-- CHAVE FINAL: Esta linha faz o js/recipe.js rodar e ativar os botões -->
+
     <script type="module" src="js/nav.js"></script>
     <script type="module" src="js/recipe.js"></script>
 

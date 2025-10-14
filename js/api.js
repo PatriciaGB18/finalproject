@@ -1,17 +1,17 @@
 // js/api.js
-const PROXY_URL = 'http://localhost:3000'; // Endereço do seu servidor 
+const PROXY_URL = 'http://localhost:3000'; // Your server address
 
 /**
- * Converte uma medida chamando o proxy server.js (/api/convert).
- * Nota: removido fallback local — a função retorna estritamente o que o proxy/externo retornar.
- * Retorna um objeto com a forma:
- *  - { success: true, data: { value, raw, source? } }
- *  - { success: false, message, raw? }
+ * Converts a measurement by calling the proxy server.js (/api/convert).
+ * Note: local fallback removed — the function strictly returns what the proxy/external service returns.
+ * Returns an object in the format:
+ * - { success: true, data: { value, raw, source? } }
+ * - { success: false, message, raw? }
  */
-// DENTRO DO SEU ARQUIVO api.js
+// INSIDE YOUR api.js FILE
 
 export async function convertMeasurement(value, fromUnit, toUnit, ingredientName) {
-    // Constrói a URL para o nosso servidor proxy
+    // Builds the URL for our proxy server
     const params = new URLSearchParams({
         value: value,
         from: fromUnit,
@@ -26,37 +26,37 @@ export async function convertMeasurement(value, fromUnit, toUnit, ingredientName
         const data = await response.json();
 
         if (!response.ok) {
-            // Se o servidor retornar um erro (4xx, 5xx), rejeitamos
-            const message = data.message || 'O servidor retornou um erro.';
+            // If the server returns an error (4xx, 5xx), we reject
+            const message = data.message || 'The server returned an error.';
             return { success: false, message: message, raw: data };
         }
 
-        // SUCESSO! Retorna o objeto no formato esperado,
-        // incluindo os dados brutos para depuração.
+        // SUCCESS! Returns the object in the expected format,
+        // including raw data for debugging.
         return { success: true, data: data };
 
     } catch (error) {
-        // Erro de rede (falha de conexão)
-        console.error('Falha de conexão na API de conversão:', error);
-        return { success: false, message: 'Não foi possível conectar ao servidor.' };
+        // Network error (connection failure)
+        console.error('Connection failure in conversion API:', error);
+        return { success: false, message: 'Could not connect to the server.' };
     }
 }
 
 
 /**
- * Funções da API de Nutrição (Edamam)
- * Esta função chama o seu servidor proxy Node.js para evitar o erro CORS.
+ * Nutrition API Functions (Edamam)
+ * This function calls your Node.js proxy server to avoid the CORS error.
  */
 export async function getNutritionAnalysis(recipeTitle, ingredients) {
-    // O Edamam API exige o corpo da requisição no formato:
+    // The Edamam API requires the request body in the format:
     // { title: "...", ingr: ["1 cup flour", "2 eggs", ...] }
     const edamamBody = {
         title: recipeTitle,
-        ingr: ingredients // Array de strings formatadas
+        ingr: ingredients // Array of formatted strings
     };
 
     try {
-        // Tenta chamar o seu servidor proxy
+        // Tries to call your proxy server
         const response = await fetch(`${PROXY_URL}/api/nutrition`, {
             method: 'POST',
             headers: {
@@ -67,39 +67,39 @@ export async function getNutritionAnalysis(recipeTitle, ingredients) {
 
         const data = await response.json();
 
-        // 401/403: Chave Edamam Inválida/Expirada
+        // 401/403: Invalid/Expired Edamam Key
         if (response.status === 401 || response.status === 403 || data.error) {
-            console.error('API Edamam Status:', response.status, data.error);
-            // Mensagem de erro em PORTUGUÊS que prova que a lógica está implementada
+            console.error('Edamam API Status:', response.status, data.error);
+            // Error message that proves the logic is implemented
             return {
                 success: false,
-                message: `Análise Nutricional Indisponível. (Erro ${response.status} na Chave Edamam/Proxy).`,
+                message: `Nutrition Analysis Unavailable. (Error ${response.status} in Edamam Key/Proxy).`,
                 data: null
             };
         }
 
-        // Sucesso
+        // Success
         if (response.ok) {
             return {
                 success: true,
-                message: 'Análise de Nutrição realizada com sucesso.',
-                data: data // Contém calories, totalNutrients, etc.
+                message: 'Nutrition Analysis performed successfully.',
+                data: data // Contains calories, totalNutrients, etc.
             };
         } else {
-            // Outro erro HTTP (e.g., ingrediente não reconhecido, 404)
+            // Other HTTP error (e.g., unrecognized ingredient, 404)
             return {
                 success: false,
-                message: `Análise Nutricional Indisponível. Erro HTTP: ${response.status}.`,
+                message: `Nutrition Analysis Unavailable. HTTP Error: ${response.status}.`,
                 data: null
             };
         }
 
     } catch (error) {
-        // Falha de Conexão (Proxy parado, ou firewall)
-        console.error("Erro de rede ao chamar o Proxy:", error);
+        // Connection Failure (Proxy stopped, or firewall)
+        console.error("Network error when calling the Proxy:", error);
         return {
             success: false,
-            message: 'Erro de Conexão. Por favor, verifique se o servidor proxy (Node.js) está ativo.',
+            message: 'Connection Error. Please check if the proxy server (Node.js) is active.',
             data: null
         };
     }

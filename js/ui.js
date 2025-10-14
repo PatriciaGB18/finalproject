@@ -4,25 +4,25 @@
  * Renders the recipe cards on the index.html page.
  */
 
-// Importa a lista de receitas, a lógica de favoritos e a navegação
-import RECIPES from './data.js'; // Lista de Receitas
-import { isFavorite } from './storage.js'; // Assumindo que storage.js lida com favoritos
-import { getNutritionAnalysis, convertMeasurement } from './api.js'; // Importa as funções do proxy
+// Imports the recipe list, favorites logic, and navigation
+import RECIPES from './data.js'; // Recipe List
+import { isFavorite } from './storage.js'; // Assuming storage.js handles favorites
+import { getNutritionAnalysis, convertMeasurement } from './api.js'; // Imports proxy functions
 
-// Variável para armazenar o estado atual de todas as receitas (para busca/filtro)
+// Variable to store the current state of all recipes (for search/filtering)
 let filteredRecipes = RECIPES;
 
-// ID de usuário simulado para testes de favoritos
+// Simulated user ID for favorites testing
 const currentUserId = 'user-001';
 
-// Renderiza as tags coloridas de dificuldade e dieta no card
+// Renders the colored difficulty and diet tags on the card
 function renderTags(recipe) {
     let tagsHtml = '';
 
-    // Tag de Dificuldade
+    // Difficulty Tag
     tagsHtml += `<span class="recipe-tag tag-${recipe.difficulty}">${recipe.difficulty}</span>`;
 
-    // Tags Dietéticas (Vegetarian, Gluten-Free, etc.)
+    // Dietary Tags (Vegetarian, Gluten-Free, etc.)
     if (recipe.diet && recipe.diet.length > 0) {
         tagsHtml += recipe.diet.map(tag =>
             `<span class="recipe-tag tag-${tag.replace(/\s/g, '-')}">${tag}</span>`
@@ -32,14 +32,14 @@ function renderTags(recipe) {
 }
 
 
-// Cria o HTML de um único card de receita
+// Creates the HTML for a single recipe card
 function createRecipeCard(recipe) {
     const favStatus = isFavorite(recipe.id, currentUserId) ? '❤️' : '🤍';
 
     return `
         <div class="recipe-card">
             <div class="card-image-container">
-                <img src="${recipe.image}" alt="${recipe.title}" onerror="this.onerror=null;this.src='https://placehold.co/400x250/EAEAEA/555?text=Sem+Foto'" class="card-image">
+                <img src="${recipe.image}" alt="${recipe.title}" onerror="this.onerror=null;this.src='https://placehold.co/400x250/EAEAEA/555?text=No+Photo'" class="card-image">
                 <span class="prep-time">${recipe.prepTimeMinutes} min</span>
                 <span class="favorite-status">${favStatus}</span>
             </div>
@@ -55,16 +55,16 @@ function createRecipeCard(recipe) {
     `;
 }
 
-// Renderiza a lista de receitas na grade
+// Renders the list of recipes in the grid
 function renderRecipes(recipes) {
     const container = document.getElementById('recipes-grid');
     if (!container) {
-        console.error('Container de receitas (ID: recipes-grid) não encontrado no DOM.');
+        console.error('Recipe container (ID: recipes-grid) not found in the DOM.');
         return;
     }
 
     if (recipes.length === 0) {
-        container.innerHTML = '<p class="text-center col-span-full py-10 text-gray-600">No Receipe found on search.</p>';
+        container.innerHTML = '<p class="text-center col-span-full py-10 text-gray-600">No Recipe found on search.</p>';
         return;
     }
 
@@ -72,7 +72,7 @@ function renderRecipes(recipes) {
     container.innerHTML = html;
 }
 
-// Função de busca e filtro principal
+// Main search and filter function
 function applyFilters() {
     const searchInput = document.getElementById('recipe-search');
     const timeFilter = document.getElementById('filter-time');
@@ -86,11 +86,11 @@ function applyFilters() {
     const selectedDifficulty = difficultyFilter ? (difficultyFilter.value || '') : '';
     const selectedDiet = dietFilter ? (dietFilter.value || '') : '';
 
-    // Tokeniza a busca por espaços e filtra tokens vazios (ex: ao pesquisar 'banana cake')
+    // Tokenizes the search by spaces and filters out empty tokens (e.g., when searching 'banana cake')
     const searchTokens = searchTerm ? searchTerm.split(/\s+/).filter(Boolean) : [];
 
     filteredRecipes = RECIPES.filter(recipe => {
-        // 1. Filtro de Busca (todas os tokens devem aparecer no título OU em algum ingrediente)
+        // 1. Search Filter (all tokens must appear in the title OR in an ingredient)
         let matchesSearch = true;
         if (searchTokens.length > 0) {
             matchesSearch = searchTokens.every(token => {
@@ -100,15 +100,15 @@ function applyFilters() {
             });
         }
 
-        // 2. Filtro de Tempo
-        // 2. Filtro de Tempo: trata 'more' como maior que o maior valor listado (90)
+        // 2. Time Filter
+        // 2. Time Filter: treats 'more' as greater than the highest listed value (90)
         const recipeTime = typeof recipe.prepTimeMinutes === 'number' ? recipe.prepTimeMinutes : Infinity;
         const matchesTime = (!moreThan && (maxTime === Infinity || recipeTime <= maxTime)) || (moreThan && recipeTime > 90);
 
-        // 3. Filtro de Dificuldade
+        // 3. Difficulty Filter
         const matchesDifficulty = !selectedDifficulty || (recipe.difficulty && recipe.difficulty.toLowerCase() === selectedDifficulty.toLowerCase());
 
-        // 4. Filtro de Dieta
+        // 4. Diet Filter
         const matchesDiet = !selectedDiet || (recipe.diet && recipe.diet.some(d => d.toLowerCase() === selectedDiet.toLowerCase()));
 
         return matchesSearch && matchesTime && matchesDifficulty && matchesDiet;
@@ -117,17 +117,17 @@ function applyFilters() {
     renderRecipes(filteredRecipes);
 }
 
-// Inicializa a página principal
+// Initializes the main page
 function initApp() {
-    // 1. Renderiza a lista completa ao carregar
+    // 1. Renders the full list on load
     renderRecipes(RECIPES);
 
-    // 2. Anexa Listeners de Evento para busca e filtros
+    // 2. Attaches Event Listeners for search and filters
     document.getElementById('recipe-search')?.addEventListener('input', applyFilters);
     document.getElementById('filter-time')?.addEventListener('change', applyFilters);
     document.getElementById('filter-difficulty')?.addEventListener('change', applyFilters);
     document.getElementById('filter-diet')?.addEventListener('change', applyFilters);
 }
 
-// Inicia o aplicativo após o carregamento do DOM
+// Starts the application after the DOM loads
 document.addEventListener('DOMContentLoaded', initApp);

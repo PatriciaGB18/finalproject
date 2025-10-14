@@ -1,44 +1,44 @@
-// server.js (Servidor Proxy Node.js)
+// server.js (Node.js Proxy Server)
 const express = require('express');
 const fetch = require('node-fetch');
 const cors = require('cors');
 const path = require('path');
 
-// --- CHAVES SECRETAS (use variáveis de ambiente em produção) ---
-// Para a API Edamam (Nutrição)
+// --- SECRET KEYS (use environment variables in production) ---
+// For Edamam API (Nutrition)
 const EDAMAM_APP_ID = process.env.EDAMAM_APP_ID || 'ff87c17b';
 const EDAMAM_APP_KEY = process.env.EDAMAM_APP_KEY || 'ab6f277f716e6583839faed696023476';
 
-// Para a API Spoonacular (Conversão de Unidades)
+// For Spoonacular API (Unit Conversion)
 const SPOONACULAR_API_KEY = process.env.SPOONACULAR_API_KEY || 'b6289c720b964fb080b828952815c9cb';
 // -----------------------------------------------------------
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Configurações
-app.use(cors()); // Permite que seu front-end (localhost) se conecte
-app.use(express.json()); // Permite ler o corpo das requisições POST
+// Configuration
+app.use(cors()); // Allows your front-end (localhost) to connect
+app.use(express.json()); // Allows reading the body of POST requests
 
-// Serve arquivos estáticos do diretório raiz do projeto (index.html, css/, js/, images/)
+// Serves static files from the project root directory (index.html, css/, js/, images/)
 app.use(express.static(path.join(__dirname)));
 
-// Rota raiz: envia index.html
+// Root route: sends index.html
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // ------------------------------------------------
-// ROTA 1: API de Análise Nutricional (Edamam) - SEM MOCKING
+// ROUTE 1: Nutrition Analysis API (Edamam) - NO MOCKING
 // ------------------------------------------------
 app.post('/api/nutrition', async (req, res) => {
     console.log('/api/nutrition request body:', JSON.stringify(req.body));
 
-    // VERIFICAÇÃO RÍGIDA: Se as credenciais não estiverem configuradas, retorna um erro de servidor.
-    // Isso força o desenvolvedor a configurar as chaves corretamente.
+    // STRICT CHECK: If credentials are not configured, return a server error.
+    // This forces the developer to configure the keys correctly.
     if (!EDAMAM_APP_ID || !EDAMAM_APP_KEY || EDAMAM_APP_KEY.length < 10) {
-        console.error('ERRO: Credenciais da API Edamam não foram configuradas no servidor (variáveis de ambiente ou no arquivo).');
-        return res.status(500).json({ error: 'As credenciais da API de Nutrição não estão configuradas no servidor.' });
+        console.error('ERROR: Edamam API credentials have not been configured on the server (environment variables or in the file).');
+        return res.status(500).json({ error: 'The Nutrition API credentials are not configured on the server.' });
     }
 
     const url = `https://api.edamam.com/api/nutrition-details?app_id=${EDAMAM_APP_ID}&app_key=${EDAMAM_APP_KEY}`;
@@ -49,43 +49,43 @@ app.post('/api/nutrition', async (req, res) => {
     };
 
     try {
-        console.log('Encaminhando requisição para a API Edamam...');
+        console.log('Forwarding request to Edamam API...');
         const apiResponse = await fetch(url, options);
-        const data = await apiResponse.json(); // Tenta ler o JSON independentemente do status
+        const data = await apiResponse.json(); // Tries to read JSON regardless of status
 
         console.log('Edamam response status:', apiResponse.status);
         console.log('Edamam response body:', JSON.stringify(data));
 
-        // Se a resposta da API não for bem-sucedida, repassa o status e o corpo do erro para o front-end.
-        // NENHUM MOCK AQUI. O front-end receberá o erro real.
+        // If the API response is not successful, pass the status and error body to the front-end.
+        // NO MOCKING HERE. The front-end will receive the actual error.
         if (!apiResponse.ok) {
-            console.warn('A API Edamam retornou um erro.');
+            console.warn('The Edamam API returned an error.');
             return res.status(apiResponse.status).json(data);
         }
 
-        // Se a resposta for bem-sucedida, repassa os dados de nutrição.
+        // If the response is successful, pass the nutrition data.
         return res.status(200).json(data);
 
     } catch (error) {
-        console.error('Erro de conexão ao chamar a API Edamam:', error);
-        res.status(502).json({ error: 'Falha na conexão com o serviço de análise nutricional.' });
+        console.error('Connection error when calling the Edamam API:', error);
+        res.status(502).json({ error: 'Connection failure with the nutrition analysis service.' });
     }
 });
 
 
 // ------------------------------------------------
-// ROTA 2: API de Conversão de Unidades (Spoonacular)
+// ROUTE 2: Unit Conversion API (Spoonacular)
 // ------------------------------------------------
 app.get('/api/convert', async (req, res) => {
     const { ingredient, from, to, value } = req.query;
 
     if (!ingredient || !from || !to || !value) {
-        return res.status(400).json({ success: false, message: 'Parâmetros ausentes: são necessários ingredient, from, to, value.' });
+        return res.status(400).json({ success: false, message: 'Missing parameters: ingredient, from, to, and value are required.' });
     }
 
     if (!SPOONACULAR_API_KEY || SPOONACULAR_API_KEY.length < 10) {
-        console.error('ERRO: Chave da API Spoonacular não configurada no servidor.');
-        return res.status(500).json({ success: false, message: 'A chave da API de conversão não está configurada no servidor.' });
+        console.error('ERROR: Spoonacular API Key not configured on the server.');
+        return res.status(500).json({ success: false, message: 'The conversion API key is not configured on the server.' });
     }
 
     const params = new URLSearchParams({
@@ -99,7 +99,7 @@ app.get('/api/convert', async (req, res) => {
     const spoonacularUrl = `https://api.spoonacular.com/recipes/convert?${params.toString()}`;
 
     try {
-        console.log('Chamando a URL da Spoonacular:', spoonacularUrl);
+        console.log('Calling Spoonacular URL:', spoonacularUrl);
         const apiResponse = await fetch(spoonacularUrl);
         const data = await apiResponse.json();
 
@@ -107,11 +107,11 @@ app.get('/api/convert', async (req, res) => {
         console.log('Spoonacular response body:', data);
 
         if (!apiResponse.ok) {
-            console.error('Conversor Spoonacular retornou um erro:', apiResponse.status, data);
+            console.error('Spoonacular Converter returned an error:', apiResponse.status, data);
             return res.status(apiResponse.status).json(data);
         }
 
-        // Estrutura uma resposta de sucesso consistente para o front-end
+        // Structure a consistent success response for the front-end
         const response = {
             success: true,
             sourceAmount: data.sourceAmount,
@@ -124,23 +124,23 @@ app.get('/api/convert', async (req, res) => {
         return res.status(200).json(response);
 
     } catch (error) {
-        console.error('Erro ao chamar a API de conversão da Spoonacular:', error);
-        return res.status(502).json({ success: false, message: 'Falha de conexão com a API de conversão.' });
+        console.error('Error calling Spoonacular conversion API:', error);
+        return res.status(502).json({ success: false, message: 'Connection failure with the conversion API.' });
     }
 });
 
 
-// Inicia o Servidor com tratamento de erro amigável
+// Starts the Server with friendly error handling
 const server = app.listen(port, () => {
-    console.log(`🚀 Servidor Proxy rodando em http://localhost:${port}`);
-    console.log(`Chame as rotas /api/nutrition (POST) ou /api/convert (GET).`);
+    console.log(`🚀 Proxy Server running at http://localhost:${port}`);
+    console.log(`Call routes /api/nutrition (POST) or /api/convert (GET).`);
 });
 
 server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
-        console.error(`Porta ${port} já está em uso. Tente usar outra porta, por exemplo: PORT=3001 node server.js`);
+        console.error(`Port ${port} is already in use. Try using another port, for example: PORT=3001 node server.js`);
     } else {
-        console.error('Erro no servidor:', err);
+        console.error('Server error:', err);
     }
     process.exit(1);
 });
