@@ -64,7 +64,7 @@ function renderRecipes(recipes) {
     }
 
     if (recipes.length === 0) {
-        container.innerHTML = '<p class="text-center col-span-full py-10 text-gray-600">Nenhuma receita encontrada com os filtros atuais.</p>';
+        container.innerHTML = '<p class="text-center col-span-full py-10 text-gray-600">No Receipe found on search.</p>';
         return;
     }
 

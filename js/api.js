@@ -1,8 +1,8 @@
 // js/api.js
-const PROXY_URL = 'http://localhost:3000'; // Endereço do seu servidor proxy Node.js
+const PROXY_URL = 'http://localhost:3000'; // Endereço do seu servidor 
 
 /**
- * Converte uma medida chamando o proxy Node.js (/api/convert).
+ * Converte uma medida chamando o proxy server.js (/api/convert).
  * Nota: removido fallback local — a função retorna estritamente o que o proxy/externo retornar.
  * Retorna um objeto com a forma:
  *  - { success: true, data: { value, raw, source? } }
